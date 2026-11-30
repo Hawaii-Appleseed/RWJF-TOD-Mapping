@@ -1,6 +1,6 @@
 # Plan tracker: the 2014 Waipahu TOD plan, promised and done
 
-What the City's Waipahu Neighborhood TOD Plan (adopted in 2014) and related City decisions committed to for the Hōʻaeʻae (West Loch) and Pouhala (Waipahu Transit Center) station areas, and what had happened by November 2026. The files were prepared by Hawaiʻi Appleseed Center for Law and Economic Justice and are shown in the **Plan tracker** tab of the [RWJF TOD Mapping](https://hawaii-appleseed.github.io/RWJF-TOD-Mapping/#tracker) map.
+What the City's Waipahu Neighborhood TOD Plan (adopted in 2014) and related City decisions committed to for the Hōʻaeʻae (West Loch) and Pouhala (Waipahu Transit Center) station areas, and what had happened by November 2026. The files were prepared by Hawaiʻi Appleseed Center for Law and Economic Justice. The **Plan tracker** is the opening view of the [RWJF TOD Mapping](https://hawaii-appleseed.github.io/RWJF-TOD-Mapping/) map.
 
 Link to one commitment with its Goal ID, for example `#tracker/S2` for sidewalks.
 

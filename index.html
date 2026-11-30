@@ -321,15 +321,15 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
     <header>
       <p class="eyebrow">RWJF TOD Mapping · Waipahu, Oʻahu</p>
       <h1>Waipahu TOD neighborhood assessment</h1>
-      <p class="lede">Housing, new construction, everyday services and the people who live around the Hōʻaeʻae (West Loch) and Pouhala (Waipahu Transit Center) rail stations, rezoned for transit-oriented development in 2017.</p>
+      <p class="lede">What the City planned for the Hōʻaeʻae (West Loch) and Pouhala (Waipahu Transit Center) rail station areas, rezoned for transit-oriented development in 2017, and what has happened since.</p>
     </header>
 
     <nav class="tabs" role="tablist" aria-label="Map views">
-      <button type="button" role="tab" id="tab-data" aria-controls="view-data" aria-selected="true">Neighborhood data</button>
-      <button type="button" role="tab" id="tab-tracker" aria-controls="view-tracker" aria-selected="false" tabindex="-1">Plan tracker</button>
+      <button type="button" role="tab" id="tab-tracker" aria-controls="view-tracker" aria-selected="true">Plan tracker</button>
+      <button type="button" role="tab" id="tab-data" aria-controls="view-data" aria-selected="false" tabindex="-1">Neighborhood data</button>
     </nav>
 
-    <div class="view" id="view-tracker" role="tabpanel" aria-labelledby="tab-tracker" hidden>
+    <div class="view" id="view-tracker" role="tabpanel" aria-labelledby="tab-tracker">
       <section aria-labelledby="h-tk">
         <h2 id="h-tk">The 2014 TOD plan: promised and done</h2>
         <p class="also" style="margin: 0 0 10px">In 2014 the City adopted the Waipahu Neighborhood TOD Plan for the two station areas. This tracker shows what the plan and related City decisions committed to, and what had happened by November 2026. Pick a commitment to see it on the map.</p>
@@ -337,7 +337,27 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
         <ul class="legend" id="tk-legend"></ul>
       </section>
 
-      <section aria-labelledby="h-tk-list">
+      <!-- Shared by both views: setView moves this section into whichever view is showing -->
+      <section id="layers" aria-labelledby="h-layers">
+        <h2 id="h-layers">Map layers</h2>
+        <div class="key-lines" style="margin: 0 0 12px">
+          <label class="toggle" for="show-noah"><input type="checkbox" id="show-noah"><i style="background: var(--seq-3)"></i><span>Older apartment buildings that may be naturally occurring affordable housing (<span id="n-noah">78</span>)</span></label>
+        </div>
+        <fieldset class="shade-by">
+          <legend>Shade the map by</legend>
+          <label><input type="radio" name="shade" value="lots" checked>Lot size</label>
+          <label><input type="radio" name="shade" value="zoning">Zoning</label>
+          <label><input type="radio" name="shade" value="none">Neither</label>
+        </fieldset>
+        <ul class="legend" id="zone-legend" hidden></ul>
+        <p class="legend-note" id="zone-legend-note" hidden>Acres of zoned land within ½ mile of either station. Zone codes are labeled on the map; hover an area for its full name.</p>
+        <ul class="legend" id="lot-legend"></ul>
+        <p class="also" id="zone-note" hidden></p>
+        <p class="also" id="lot-note"></p>
+        <p class="source-note">Zoning: City and County of Honolulu zoning map as of September 2023, from the State of Hawaiʻi Statewide GIS Program. Lot sizes: parcels within ½ mile of either station or inside the TOD Special District or TOD Plan area, using the recorded area, or the GIS area where none is recorded. Hover or click a parcel for its zoning and lot size. <a href="https://github.com/Hawaii-Appleseed/RWJF-TOD-Mapping/tree/main/data/zoning" target="_blank" rel="noopener">Zoning data and method</a> · <a href="https://github.com/Hawaii-Appleseed/RWJF-TOD-Mapping/tree/main/data/parcels" target="_blank" rel="noopener">Parcel data and method</a>.</p>
+      </section>
+
+      <section id="tk-list-section" aria-labelledby="h-tk-list">
         <div class="tk-tools"><h2 id="h-tk-list">Commitments</h2><button type="button" class="link-btn" id="tk-all" hidden>Show all on the map</button></div>
         <div id="tk-list"><p class="also">Loading the tracker…</p></div>
       </section>
@@ -355,9 +375,9 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
       </section>
     </div>
 
-    <div class="view" id="view-data" role="tabpanel" aria-labelledby="tab-data">
+    <div class="view" id="view-data" role="tabpanel" aria-labelledby="tab-data" hidden>
 
-    <section aria-labelledby="h-noah">
+    <section id="noah-section" aria-labelledby="h-noah">
       <h2 id="h-noah">Potential naturally occurring affordable housing</h2>
       <p class="also" style="margin: 0 0 10px">Older, privately owned apartment buildings with no public subsidy. TOD zoning allows denser redevelopment here, which can raise the chance they are sold or replaced.</p>
       <div class="stats">
@@ -396,22 +416,6 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
       </div>
       <p class="also" id="permit-summary">Loading permits…</p>
       <p class="source-note">Source: City &amp; County of Honolulu Department of Planning and Permitting building permits, <a href="https://data.honolulu.gov/d/4vab-c87q" target="_blank" rel="noopener">data.honolulu.gov</a>, January 2014 to June 30, 2025. Each permit is placed at the center of its parcel. <a href="https://github.com/Hawaii-Appleseed/RWJF-TOD-Mapping/tree/main/data/permits" target="_blank" rel="noopener">Data files and method</a>.</p>
-    </section>
-
-    <section aria-labelledby="h-parcels">
-      <h2 id="h-parcels">Zoning and lot sizes</h2>
-      <fieldset class="shade-by">
-        <legend>Shade the map by</legend>
-        <label><input type="radio" name="shade" value="zoning" checked>Zoning</label>
-        <label><input type="radio" name="shade" value="lots">Lot size</label>
-        <label><input type="radio" name="shade" value="none">Neither</label>
-      </fieldset>
-      <ul class="legend" id="zone-legend"></ul>
-      <p class="legend-note" id="zone-legend-note">Acres of zoned land within ½ mile of either station. Zone codes are labeled on the map; hover an area for its full name.</p>
-      <ul class="legend" id="lot-legend" hidden></ul>
-      <p class="also" id="zone-note"></p>
-      <p class="also" id="lot-note" hidden></p>
-      <p class="source-note">Zoning: City and County of Honolulu zoning map as of September 2023, from the State of Hawaiʻi Statewide GIS Program. Lot sizes: parcels within ½ mile of either station or inside the TOD Special District or TOD Plan area, using the recorded area, or the GIS area where none is recorded. Hover or click a parcel for its zoning and lot size. <a href="https://github.com/Hawaii-Appleseed/RWJF-TOD-Mapping/tree/main/data/zoning" target="_blank" rel="noopener">Zoning data and method</a> · <a href="https://github.com/Hawaii-Appleseed/RWJF-TOD-Mapping/tree/main/data/parcels" target="_blank" rel="noopener">Parcel data and method</a>.</p>
     </section>
 
     <section aria-labelledby="h-services">
@@ -494,7 +498,8 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
   const fmtTmk = t => `${t[0]}-${t[1]}-${t.slice(2, 5)}:${t.slice(5, 8)}`;
   const money = v => v == null ? "n/a" : "$" + v.toLocaleString("en-US");
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let view = "data"; // "data" (the neighborhood layers) or "tracker" (the plan tracker); see setView at the end
+  // "tracker" (the plan tracker, the default) or "data" (the neighborhood layers, at #data); see setView at the end
+  let view = location.hash.startsWith("#data") ? "data" : "tracker";
   const buildings = data.noah;
   const condos = data.condos || [];
   const sum = rows => rows.reduce((a, r) => a + r.units, 0);
@@ -502,6 +507,7 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
   // Summary numbers come straight from the data
   const median = arr => { const s = [...arr].sort((a, b) => a - b); const m = s.length >> 1; return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2); };
   document.getElementById("s-bldg").textContent = buildings.length;
+  document.getElementById("n-noah").textContent = buildings.length;
   document.getElementById("s-units").textContent = sum(buildings).toLocaleString("en-US");
   document.getElementById("s-near").textContent = buildings.filter(r => r.stationMiles <= 0.25).length;
   document.getElementById("s-year").textContent = median(buildings.map(r => r.year));
@@ -597,8 +603,9 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
   // Parcels under the dots: condo buildings first, then the counted buildings on top
   const parcelByTmk = {};
   const keepParcel = (f, layer) => { parcelByTmk[f.properties.tmk] = layer; };
-  const condoGroup = L.layerGroup().addTo(map);
-  const noahGroup = L.layerGroup().addTo(map);
+  // The NOAH buildings and condos stay off the map until "show-noah" is checked (see applyNoah)
+  const condoGroup = L.layerGroup();
+  const noahGroup = L.layerGroup();
   L.geoJSON(data.condoParcels || { type: "FeatureCollection", features: [] }, { onEachFeature: keepParcel }).addTo(condoGroup);
   L.geoJSON(data.parcels, { onEachFeature: keepParcel }).addTo(noahGroup);
 
@@ -682,6 +689,7 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
         <span class="meta">${esc(meta(r))}</span>
         <span class="dist">${r.stationMiles.toFixed(2)} mi</span>`;
       b.addEventListener("click", () => {
+        if (!noahBox.checked) { noahBox.checked = true; applyNoah(); } // a building picked from the list must be on the map
         const d = dots[r.tmk];
         const go = () => d.openPopup();
         if (reduceMotion) { map.setView(d.getLatLng(), Math.max(map.getZoom(), 17)); go(); }
@@ -751,9 +759,18 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
     restyle();
   });
 
+  // NOAH buildings are a layer you turn on, in either view; the condo buildings follow it
+  const noahBox = document.getElementById("show-noah");
+  function applyNoah() {
+    const on = noahBox.checked;
+    if (!on) map.closePopup();
+    on ? noahGroup.addTo(map) : noahGroup.remove();
+    on && document.getElementById("show-condos").checked ? condoGroup.addTo(map) : condoGroup.remove();
+  }
+  noahBox.addEventListener("change", applyNoah);
   document.getElementById("show-condos").addEventListener("change", e => {
-    if (e.target.checked && view === "data") condoGroup.addTo(map);
-    else { map.closePopup(); condoGroup.remove(); }
+    if (!e.target.checked) map.closePopup();
+    applyNoah();
     if (condoSection) condoSection.hidden = !e.target.checked;
   });
 
@@ -1075,7 +1092,7 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
   labelPane.style.zIndex = 360;
   labelPane.style.pointerEvents = "none";
 
-  let shade = "zoning";
+  let shade = "lots"; // shared by both views
   let zoneLayer = null, lotLayer = null;
   const zoneLabels = L.layerGroup();
   const labelData = [];
@@ -1128,10 +1145,10 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
   };
 
   const applyShade = () => {
-    const zoning = shade === "zoning", lots = shade === "lots", on = view === "data";
-    if (zoneLayer) zoning && on ? zoneLayer.addTo(map) : zoneLayer.remove();
-    zoning && on ? zoneLabels.addTo(map) : zoneLabels.remove();
-    if (lotLayer) shade === "none" || !on ? lotLayer.remove() : lotLayer.addTo(map);
+    const zoning = shade === "zoning", lots = shade === "lots";
+    if (zoneLayer) zoning ? zoneLayer.addTo(map) : zoneLayer.remove();
+    zoning ? zoneLabels.addTo(map) : zoneLabels.remove();
+    if (lotLayer) shade === "none" ? lotLayer.remove() : lotLayer.addTo(map);
     for (const id of ["zone-legend", "zone-legend-note", "zone-note"]) document.getElementById(id).hidden = !zoning;
     for (const id of ["lot-legend", "lot-note"]) document.getElementById(id).hidden = !lots;
     restyleShading();
@@ -1317,7 +1334,8 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
     return b;
   }
   function setHash() {
-    const h = view === "tracker" ? "#tracker" + (tk.focus ? "/" + tk.focus : "") : "";
+    // The tracker is the plain address; one commitment is #tracker/S2; the neighborhood layers are #data
+    const h = view === "data" ? "#data" : tk.focus ? "#tracker/" + tk.focus : "";
     if (location.hash !== h) history.replaceState(null, "", location.pathname + location.search + h);
   }
   function openGoal(gid, { fit = true, keepPopup = false } = {}) {
@@ -1463,8 +1481,9 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
   })();
   document.getElementById("tk-all").addEventListener("click", () => openGoal(null));
 
-  // Switching views: the neighborhood layers and the tracker each get the map to themselves
-  const VIEWS = { data: ["tab-data", "view-data"], tracker: ["tab-tracker", "view-tracker"] };
+  // Switching views. Both keep the lot-size or zoning shading and the NOAH toggle (the shared "Map layers"
+  // section moves into the view showing); permits and services belong to the data view, commitments to the tracker.
+  const VIEWS = { tracker: ["tab-tracker", "view-tracker", "tk-list-section"], data: ["tab-data", "view-data", "noah-section"] };
   function setView(v) {
     view = v;
     for (const [name, [tabId, panelId]] of Object.entries(VIEWS)) {
@@ -1473,10 +1492,11 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
       tab.tabIndex = on ? 0 : -1;
       document.getElementById(panelId).hidden = !on;
     }
+    const before = document.getElementById(VIEWS[v][2]);
+    before.parentNode.insertBefore(document.getElementById("layers"), before);
     map.closePopup();
     const isData = v === "data";
-    isData ? noahGroup.addTo(map) : noahGroup.remove();
-    isData && document.getElementById("show-condos").checked ? condoGroup.addTo(map) : condoGroup.remove();
+    applyNoah();
     for (const [k, g] of Object.entries(permitLayers)) isData && document.getElementById("pm-" + k).checked ? g.addTo(map) : g.remove();
     for (const [k, g] of Object.entries(serviceLayers)) isData && document.getElementById("sv-" + k).checked ? g.addTo(map) : g.remove();
     applyShade();
@@ -1495,13 +1515,13 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
     setView(next);
     document.getElementById(VIEWS[next][0]).focus();
   });
-  if (location.hash.startsWith("#tracker")) setView("tracker");
-  // Links such as #tracker/S2 also work while the page is open
+  setView(view);
+  // Links such as #tracker/S2 or #data also work while the page is open
   addEventListener("hashchange", () => {
-    const m = /^#tracker(?:\/(\w+))?/.exec(location.hash);
-    if (!m) return setView("data");
+    if (location.hash.startsWith("#data")) return view === "data" || setView("data");
+    const m = /^#tracker\/(\w+)/.exec(location.hash);
     if (view !== "tracker") setView("tracker");
-    if (tk.ready && (m[1] || null) !== tk.focus) openGoal(m[1] || null);
+    if (tk.ready && (m ? m[1] : null) !== tk.focus) openGoal(m ? m[1] : null);
   });
 })();
 </script>
