@@ -228,6 +228,8 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
 .key-lines .tk-act, .key-lines .tk-plan { transform: scale(0.8); margin: 0 3px; }
 .swatch { width: 22px; height: 12px; border-radius: 3px; flex: none; margin: 0 2px; }
 .pop p { margin: 6px 0 0; }
+.pop .pop-links { margin-top: 8px; font-size: 12.5px; }
+.step-links a { color: var(--accent); }
 .pop .muted { font-size: 12px; color: var(--muted); }
 
 /* Picture panel in each commitment: the plan's own illustrations, photos from 2014, and today's aerial photo */
@@ -441,6 +443,7 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
         <p>Commitments are quoted from the plan's <a href="https://www.honolulu.gov/tod/wp-content/uploads/sites/73/2025/02/Waipahu_TOD_Plan_Exec_Summary.pdf" target="_blank" rel="noopener">Executive Summary</a>, with page numbers, and follow Hawaiʻi Appleseed's review of the plan for its report <i>Missed Connections</i>. The bikeshare docks come from that review and are not in the Executive Summary. Keawalau is a City-approved project, not part of the plan.</p>
         <p>Each step links to one source. The sidewalk commitment also lists City Complete Streets projects in the station areas that the plan does not name. Shapes marked approximate are drawn from a written description, such as "about two blocks" or a street corner.</p>
         <p>Pictures under "The plan" and "Then (2014)" are the plan's own illustrations, photos and drawings, credited with their page. "Done elsewhere" shows real places that have done what the plan promised, in openly licensed photos from Wikimedia Commons (Creative Commons or public domain), each credited to its photographer with a link to read about the project. "Today" is a 2022 aerial photo (Maxar Vivid imagery, licensed to the U.S. Department of Agriculture and published by the Hawaiʻi Statewide GIS Program) with the commitment drawn on top.</p>
+        <p>To look around at street level, click anything on the map, including a parcel, a project, a building or a store, and follow "Look around in Street View". It opens Google Street View at that spot in a new tab.</p>
         <p>Statuses as of November 2026. <a href="https://github.com/Hawaii-Appleseed/RWJF-TOD-Mapping/tree/main/data/tracker" target="_blank" rel="noopener">Data files and method</a>.</p>
       </section>
     </div>
@@ -575,6 +578,13 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
 
   const tok = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // "Look around": Google Street View at a point, opened in a new tab (a plain link, no API key needed)
+  const svLink = (lat, lon, text = "Look around in Street View") => {
+    if (lat === "" || lon === "" || !Number.isFinite(Number(lat)) || !Number.isFinite(Number(lon))) return "";
+    const pt = `${Number(lat).toFixed(6)},${Number(lon).toFixed(6)}`;
+    return `<a href="https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;viewpoint=${pt}" target="_blank" rel="noopener">${esc(text)} ↗</a>`;
+  };
+  const popLinks = (...links) => links.filter(Boolean).length ? `<p class="pop-links">${links.filter(Boolean).join(" · ")}</p>` : "";
   const fmtTmk = t => `${t[0]}-${t[1]}-${t.slice(2, 5)}:${t.slice(5, 8)}`;
   const money = v => v == null ? "n/a" : "$" + v.toLocaleString("en-US");
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -693,7 +703,7 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
   const radius = r => 4.5 + Math.sqrt(r.units) * 1.5;
   const homes = r => `${r.units}${r.buildings > 1 ? ` in ${r.buildings} buildings` : ""}`;
   const stationLine = r => `${esc(r.station)}, ${r.stationMiles.toFixed(2)} mi`;
-  const recordLink = r => r.link ? `<p style="margin:8px 0 0"><a href="${esc(r.link)}" target="_blank" rel="noopener">City property record ↗</a></p>` : "";
+  const recordLink = r => popLinks(r.link && `<a href="${esc(r.link)}" target="_blank" rel="noopener">City property record ↗</a>`, svLink(r.lat, r.lon, "Street View"));
   const popupHtml = r => `
     <div class="pop">
       <h4>${esc(r.address || "Address not listed")}</h4>
@@ -943,7 +953,7 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
         <dt>Station</dt><dd>${esc(r["Nearest station"])}, ${Number(r["Distance to station (miles)"]).toFixed(2)} mi</dd>
       </dl>
       ${p.flag(r) ? `<div class="flag">${esc(p.flag(r))}</div>` : ""}
-      ${r["City record"] ? `<p style="margin:8px 0 0"><a href="${esc(r["City record"])}" target="_blank" rel="noopener">City permit record ↗</a></p>` : ""}
+      ${popLinks(r["City record"] && `<a href="${esc(r["City record"])}" target="_blank" rel="noopener">City permit record ↗</a>`, svLink(r["Latitude"], r["Longitude"], "Street View"))}
     </div>`;
   const permitLayers = {};
   for (const kind of Object.keys(PERMITS)) {
@@ -1027,6 +1037,7 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
         <dt>Walk</dt><dd>Hōʻaeʻae ${walkMi(r["Hōʻaeʻae walk mi"])}<br>Pouhala ${walkMi(r["Pouhala walk mi"])}</dd>
         <dt>Source</dt><dd>${source}</dd>
       </dl>
+      ${popLinks(svLink(r["Latitude"], r["Longitude"]))}
     </div>`;
   };
   for (const g of Object.keys(SERVICE_GROUPS)) {
@@ -1265,7 +1276,7 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
     if (e.target.checked) setShade(e.target.value);
   }));
 
-  const lotPopup = p => `
+  const lotPopup = (p, ll) => `
     <div class="pop">
       <h4>TMK ${fmtTmk(p.tmk)}</h4>
       <div class="tmk">Lot ${Number(p.lot_sqft).toLocaleString("en-US")} sq ft (${(p.lot_sqft / 43560).toFixed(2)} acres)${p.area_basis === "GIS" ? ", GIS estimate" : ""}</div>
@@ -1274,7 +1285,8 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
         <dt>Station</dt><dd>${Number(p.miles_to_station).toFixed(2)} mi to the nearer station</dd>
         ${p.tod_special_district ? "<dt>District</dt><dd>TOD Special District</dd>" : ""}
       </dl>
-      <p style="margin:8px 0 0"><a href="https://qpublic.schneidercorp.com/Application.aspx?AppID=1045&amp;PageTypeID=4&amp;KeyValue=${esc(p.tmk)}0000" target="_blank" rel="noopener">City property record ↗</a></p>
+      ${popLinks(`<a href="https://qpublic.schneidercorp.com/Application.aspx?AppID=1045&amp;PageTypeID=4&amp;KeyValue=${esc(p.tmk)}0000" target="_blank" rel="noopener">City property record ↗</a>`,
+        ll && svLink(ll.lat, ll.lng, "Look around here"))}
     </div>`;
   const zoneTip = p => `<strong>${esc(p.name)}</strong><br>${esc(zoneGroup(p.group).label)} · `
     + `${acresFmt(p.acres_half_mile)} acres within ½ mile of a station`;
@@ -1313,7 +1325,9 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
       if (!res.ok) throw new Error("HTTP " + res.status);
       const geo = await res.json();
       lotLayer = L.geoJSON(geo, { pane: "parcels", style: lotStyle,
+        // The Street View link points where the parcel was clicked, so a big lot opens on the right street
         onEachFeature: (f, layer) => layer.bindPopup(lotPopup(f.properties), { maxWidth: 300, autoPanPadding: [24, 24] })
+          .on("click", e => layer.setPopupContent(lotPopup(f.properties, e.latlng)))
           .bindTooltip(lotTip(f.properties), { sticky: true, direction: "top", offset: [0, -8] }) });
       applyShade();
       const sizes = geo.features.map(f => f.properties.lot_sqft).sort((a, b) => a - b);
@@ -1364,24 +1378,26 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
   const tk = { goals: {}, actions: {}, shapes: [], focus: null, ready: false };
   const startHash = location.hash; // read before setView rewrites it, e.g. #tracker/S2 opens that commitment
 
-  const planPopup = (g, p) => `<div class="pop">
+  // ll: where Street View opens, the spot that was clicked (or the shape's own anchor before any click)
+  const planPopup = (g, p, ll) => `<div class="pop">
       <h4>${esc(g["Plan commitment"])}</h4>
       <div class="tmk">${esc(p.label)}${p.approx ? " · location approximate" : ""}</div>
       <p>${chip(g["Status"])}</p>
       <p>${esc(g["Status as of November 2026"])}</p>
+      ${popLinks(ll && svLink(ll.lat, ll.lng, "Look around here"))}
     </div>`;
-  const stepPopup = (a, g, p) => `<div class="pop">
+  const stepPopup = (a, g, p, ll) => `<div class="pop">
       <h4>${esc(a["Action"])}</h4>
       <div class="tmk">${esc(fmtDate(a["Date"]))}${p.approx ? " · location approximate" : ""}</div>
       <p>${chip(a["Status"])}</p>
       <p>${esc(a["Detail"])}</p>
       <p class="muted">Plan commitment: ${esc(g["Plan commitment"])}</p>
-      <p>${linkOut(a["Source link"], a["Source"])}</p>
+      ${popLinks(linkOut(a["Source link"], a["Source"]), ll && svLink(ll.lat, ll.lng, "Look around here"))}
     </div>`;
-  const contextPopup = (g, p) => `<div class="pop">
+  const contextPopup = (g, p, ll) => `<div class="pop">
       <h4>${esc(p.label)}</h4>
       <p class="muted">Shown with: ${esc(g["Plan commitment"])}</p>
-      <p>${linkOut(p.source_link, p.source)}</p>
+      ${popLinks(linkOut(p.source_link, p.source), ll && svLink(ll.lat, ll.lng, "Look around here"))}
     </div>`;
 
   // One map layer per feature. Paths are painted from theme tokens (repainted on theme change);
@@ -1692,8 +1708,9 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
         if (!g) continue;
         const status = step ? step.row["Status"] : g.row["Status"];
         const s = { ...shapeFor(f, gid, status), gid, overview: p.overview !== false, role: p.role, feature: f, status };
-        s.layer.bindPopup(step ? stepPopup(step.row, g.row, p) : p.role === "context" ? contextPopup(g.row, p) : planPopup(g.row, p),
-          { maxWidth: 300, autoPanPadding: [24, 24] });
+        const popFor = ll => step ? stepPopup(step.row, g.row, p, ll) : p.role === "context" ? contextPopup(g.row, p, ll) : planPopup(g.row, p, ll);
+        s.layer.bindPopup(popFor(s.anchor), { maxWidth: 300, autoPanPadding: [24, 24] });
+        s.layer.on("click", e => { if (e.latlng) s.layer.setPopupContent(popFor(e.latlng)); }); // Street View where clicked
         s.layer.on("click", () => { if (tk.focus !== gid) openGoal(gid, { fit: false, keepPopup: true }); });
         if (step && !step.shape) step.shape = s;
         tk.shapes.push(s);
@@ -1741,7 +1758,8 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
               <div class="step-t">${esc(a["Action"])}</div>
               <div class="step-m">${esc([fmtDate(a["Date"]), a["Status"]].filter(Boolean).join(" · "))}</div>
               <p>${esc(a["Detail"])}</p>
-              <div class="step-links">${linkOut(a["Source link"], a["Source"])}${tk.actions[a["Action ID"]].shape ? `<button type="button" class="link-btn" data-step="${esc(a["Action ID"])}">Show on map</button>` : ""}</div>
+              <div class="step-links">${linkOut(a["Source link"], a["Source"])}${tk.actions[a["Action ID"]].shape ? `<button type="button" class="link-btn" data-step="${esc(a["Action ID"])}">Show on map</button>`
+                + svLink(tk.actions[a["Action ID"]].shape.anchor.lat, tk.actions[a["Action ID"]].shape.anchor.lng, "Street View") : ""}</div>
             </div></li>`).join("");
           body.innerHTML = `<p class="goal-sum">${esc(row["Status as of November 2026"])}</p>${plan}`
             + (steps ? `<ol class="steps">${steps}</ol>` : "")
