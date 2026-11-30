@@ -230,6 +230,73 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
 .pop p { margin: 6px 0 0; }
 .pop .muted { font-size: 12px; color: var(--muted); }
 
+/* Picture panel in each commitment: the plan's own illustrations, photos from 2014, and today's aerial photo */
+.media { display: grid; gap: 6px; }
+.media-tabs { display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: var(--line); width: fit-content; max-width: 100%; }
+.media-tabs button {
+  font: inherit; font-size: 12px; font-weight: 600; padding: 4px 10px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--muted); cursor: pointer;
+}
+.media-tabs button[aria-selected="true"] { background: var(--panel); color: var(--fg); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15); }
+.media-stage { position: relative; width: 100%; border-radius: 8px; overflow: hidden; background: #fff; border: 1px solid var(--line); }
+.media-stage.photo { background: #1b1f1d; }
+.media-stage img.frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 0.35s ease; }
+.media-stage img.frame.on { opacity: 1; }
+.media-stage svg, .lb-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.media-open { position: absolute; inset: 0; z-index: 1; border: 0; padding: 0; background: none; cursor: zoom-in; }
+.media-nav {
+  position: absolute; top: 50%; z-index: 2; width: 30px; height: 30px; margin-top: -15px; border-radius: 50%; border: 0;
+  background: rgba(0, 0, 0, 0.55); color: #fff; font: 600 18px/30px var(--font-body); cursor: pointer;
+}
+.media-nav.prev { left: 6px; }
+.media-nav.next { right: 6px; }
+.media-tag {
+  position: absolute; left: 8px; top: 8px; z-index: 2; pointer-events: none; font-size: 11px; font-weight: 600;
+  padding: 2px 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.6); color: #fff;
+}
+.media-wait { position: absolute; inset: 0; display: grid; place-items: center; color: #cfd6d2; font-size: 12px; }
+.media-ctrl { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.media-ctrl input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); }
+.media-play {
+  display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer;
+}
+.media-play svg { width: 12px; height: 12px; }
+.media-cap { margin: 0; font-size: 12px; color: var(--muted); }
+.media-cap b { color: var(--fg); font-weight: 600; }
+.media-cap a, .media-links a { color: var(--accent); }
+.media-links { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 12px; }
+.media-tabs button:focus-visible, .media-open:focus-visible, .media-nav:focus-visible, .media-play:focus-visible,
+.lightbox button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .media-stage img.frame { transition: none; } }
+
+/* Thumbnails on the collapsed commitment cards */
+.goal-head.has-thumb { grid-template-columns: minmax(0, 1fr) 76px; column-gap: 10px; }
+.goal-head.has-thumb > :not(.goal-thumb) { grid-column: 1; }
+.goal-thumb {
+  grid-column: 2; grid-row: 1 / span 3; align-self: center; width: 76px; height: 52px; object-fit: cover;
+  border-radius: 6px; border: 1px solid var(--line); background: #fff;
+}
+.goal[data-open="true"] .goal-thumb { display: none; }
+
+/* Enlarged picture */
+.lightbox {
+  width: min(1100px, 94vw); max-width: none; padding: 0; border: 0; border-radius: 12px; overflow: hidden;
+  background: var(--panel); color: var(--fg); box-shadow: var(--shadow);
+}
+.lightbox::backdrop { background: rgba(10, 14, 12, 0.8); }
+.lb-stage { position: relative; width: 100%; max-height: 76vh; background: #fff; }
+.lb-stage.photo { background: #1b1f1d; }
+.lb-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.lb-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-size: 13px; }
+.lb-cap { flex: 1; min-width: 0; margin: 0; }
+.lb-cap a { color: var(--accent); }
+.lb-cap .muted { color: var(--muted); }
+.lb-bar button {
+  flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line);
+  background: var(--panel); color: var(--fg); font: 600 16px/1 var(--font-body); cursor: pointer;
+}
+
 /* Map */
 .map-wrap { position: relative; min-width: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 #map { position: absolute; inset: 0; background: var(--water); font-family: var(--font-body); }
@@ -347,6 +414,7 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
           <legend>Shade the map by</legend>
           <label><input type="radio" name="shade" value="lots" checked>Lot size</label>
           <label><input type="radio" name="shade" value="zoning">Zoning</label>
+          <label><input type="radio" name="shade" value="aerial">2022 aerial photo</label>
           <label><input type="radio" name="shade" value="none">Neither</label>
         </fieldset>
         <ul class="legend" id="zone-legend" hidden></ul>
@@ -354,6 +422,7 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
         <ul class="legend" id="lot-legend"></ul>
         <p class="also" id="zone-note" hidden></p>
         <p class="also" id="lot-note"></p>
+        <p class="also" id="aerial-note" hidden>The 2022 aerial photo shows the station areas as they are today, with parcel lines and the tracker's shapes on top. Imagery: Maxar Vivid 2022, licensed to the U.S. Department of Agriculture and published by the Hawaiʻi Statewide GIS Program.</p>
         <p class="source-note">Zoning: City and County of Honolulu zoning map as of September 2023, from the State of Hawaiʻi Statewide GIS Program. Lot sizes: parcels within ½ mile of either station or inside the TOD Special District or TOD Plan area, using the recorded area, or the GIS area where none is recorded. Hover or click a parcel for its zoning and lot size. <a href="https://github.com/Hawaii-Appleseed/RWJF-TOD-Mapping/tree/main/data/zoning" target="_blank" rel="noopener">Zoning data and method</a> · <a href="https://github.com/Hawaii-Appleseed/RWJF-TOD-Mapping/tree/main/data/parcels" target="_blank" rel="noopener">Parcel data and method</a>.</p>
       </section>
 
@@ -371,6 +440,7 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
         <h2 id="h-tk-about">About the tracker</h2>
         <p>Commitments are quoted from the plan's <a href="https://www.honolulu.gov/tod/wp-content/uploads/sites/73/2025/02/Waipahu_TOD_Plan_Exec_Summary.pdf" target="_blank" rel="noopener">Executive Summary</a>, with page numbers, and follow Hawaiʻi Appleseed's review of the plan for its report <i>Missed Connections</i>. The bikeshare docks come from that review and are not in the Executive Summary. Keawalau is a City-approved project, not part of the plan.</p>
         <p>Each step links to one source. The sidewalk commitment also lists City Complete Streets projects in the station areas that the plan does not name. Shapes marked approximate are drawn from a written description, such as "about two blocks" or a street corner.</p>
+        <p>Pictures under "The plan" and "Then (2014)" are the plan's own illustrations, photos and drawings, credited with their page. "Today" is a 2022 aerial photo (Maxar Vivid imagery, licensed to the U.S. Department of Agriculture and published by the Hawaiʻi Statewide GIS Program) with the commitment drawn on top.</p>
         <p>Statuses as of November 2026. <a href="https://github.com/Hawaii-Appleseed/RWJF-TOD-Mapping/tree/main/data/tracker" target="_blank" rel="noopener">Data files and method</a>.</p>
       </section>
     </div>
@@ -478,6 +548,16 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
   </main>
 </div>
 
+<dialog class="lightbox" id="lightbox" aria-label="Enlarged picture">
+  <div class="lb-stage"></div>
+  <div class="lb-bar">
+    <button type="button" class="lb-prev" aria-label="Previous picture">‹</button>
+    <p class="lb-cap"></p>
+    <button type="button" class="lb-next" aria-label="Next picture">›</button>
+    <button type="button" class="lb-close" aria-label="Close">✕</button>
+  </div>
+</dialog>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 (async function () {
@@ -500,6 +580,7 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // "tracker" (the plan tracker, the default) or "data" (the neighborhood layers, at #data); see setView at the end
   let view = location.hash.startsWith("#data") ? "data" : "tracker";
+  let aerialOn = false; // true while the 2022 aerial photo is the map's background (see applyShade)
   const buildings = data.noah;
   const condos = data.condos || [];
   const sum = rows => rows.reduce((a, r) => a + r.units, 0);
@@ -721,8 +802,9 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
     const ring = tok("--marker-ring");
     land.setStyle({ fillColor: tok("--land"), fillOpacity: 1, color: tok("--land"), weight: 0 });
     districts.setStyle({ fillColor: tok("--district-line"), fillOpacity: 0.09, color: tok("--district-line"), weight: 1.5, dashArray: "6 4" });
-    casing.setStyle(f => ({ color: tok("--street-casing"), weight: isMajor(f.properties.name) ? 6 : 3, opacity: 1 }));
-    streets.setStyle(f => ({ color: tok("--street"), weight: isMajor(f.properties.name) ? 4 : 1.6, opacity: 1 }));
+    // Over the aerial photo the drawn streets fade back so the photo shows
+    casing.setStyle(f => ({ color: tok("--street-casing"), weight: isMajor(f.properties.name) ? 6 : 3, opacity: aerialOn ? 0 : 1 }));
+    streets.setStyle(f => ({ color: tok("--street"), weight: isMajor(f.properties.name) ? 4 : 1.6, opacity: aerialOn ? 0.35 : 1 }));
     rail.setStyle({ color: tok("--rail"), weight: 4, opacity: 0.9 });
     for (const rings of Object.values(ringsByStation)) {
       rings[0].setStyle({ color: tok("--ring"), weight: 1.25, opacity: 0.85, fill: false });
@@ -1144,18 +1226,43 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
     legendLots();
   };
 
+  // 2022 aerial photo: Maxar Vivid imagery licensed to USDA (public display allowed for nonprofits, not for
+  // commercial use), served by the Hawaiʻi Statewide GIS Program. Each map tile asks the image service for its own box.
+  const VIVID = "https://geodata.hawaii.gov/arcgis/rest/services/SoH_Imagery/Vivid_2022/ImageServer";
+  const vividUrl = (x0, y0, x1, y1, w, h) =>
+    `${VIVID}/exportImage?bbox=${x0.toFixed(1)},${y0.toFixed(1)},${x1.toFixed(1)},${y1.toFixed(1)}&bboxSR=3857&imageSR=3857&size=${w},${h}&format=jpg&f=image`;
+  const AerialTiles = L.TileLayer.extend({
+    getTileUrl(c) {
+      const s = this.getTileSize(), crs = L.CRS.EPSG3857;
+      const a = crs.project(crs.pointToLatLng(L.point(c.x * s.x, c.y * s.y), c.z));
+      const b = crs.project(crs.pointToLatLng(L.point((c.x + 1) * s.x, (c.y + 1) * s.y), c.z));
+      return vividUrl(a.x, b.y, b.x, a.y, 512, 512); // 512 px for 256 px tiles: sharp on high-density screens
+    },
+  });
+  map.createPane("aerial").style.zIndex = 320; // over the drawn land, under the parcels, streets and everything else
+  const aerialLayer = new AerialTiles("", { pane: "aerial", tileSize: 256, maxZoom: 19 });
+
   const applyShade = () => {
-    const zoning = shade === "zoning", lots = shade === "lots";
+    const zoning = shade === "zoning", lots = shade === "lots", aerial = shade === "aerial";
+    aerial ? aerialLayer.addTo(map) : aerialLayer.remove();
+    if (aerialOn !== aerial) { aerialOn = aerial; restyle(); }
     if (zoneLayer) zoning ? zoneLayer.addTo(map) : zoneLayer.remove();
     zoning ? zoneLabels.addTo(map) : zoneLabels.remove();
     if (lotLayer) shade === "none" ? lotLayer.remove() : lotLayer.addTo(map);
     for (const id of ["zone-legend", "zone-legend-note", "zone-note"]) document.getElementById(id).hidden = !zoning;
     for (const id of ["lot-legend", "lot-note"]) document.getElementById(id).hidden = !lots;
+    document.getElementById("aerial-note").hidden = !aerial;
     restyleShading();
     showLabels();
   };
+  const setShade = v => {
+    shade = v;
+    const radio = document.querySelector(`input[name="shade"][value="${v}"]`);
+    if (radio) radio.checked = true;
+    applyShade();
+  };
   document.querySelectorAll('input[name="shade"]').forEach(r => r.addEventListener("change", e => {
-    if (e.target.checked) { shade = e.target.value; applyShade(); }
+    if (e.target.checked) setShade(e.target.value);
   }));
 
   const lotPopup = p => `
@@ -1345,6 +1452,7 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
       g.card.dataset.open = String(on);
       g.head.setAttribute("aria-expanded", String(on));
       g.body.hidden = !on;
+      if (!on && g.media) g.media.stop(); // a phasing sequence stops playing when its card closes
     }
     document.getElementById("tk-all").hidden = !tk.focus;
     if (!keepPopup) map.closePopup();
@@ -1368,14 +1476,190 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
     else { map.once("moveend", open); map.flyToBounds(b, { padding: [60, 60], maxZoom: 17, duration: 0.6 }); }
   }
 
+  // Picture panel for one commitment. Tabs: "The plan" (the plan's own illustrations), "Then (2014)" (the plan's
+  // photos and drawings of conditions at the time) and "Today" (the 2022 aerial photo with the commitment drawn on).
+  // Pictures and captions come from data/tracker/plan_visuals.csv.
+  const visuals = {};
+  const TABS = [["The plan", "The plan"], ["In 2014", "Then (2014)"], ["Today", "Today"]];
+  const PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5 L10.5 6 L3 10.5 Z" fill="currentColor"/></svg>';
+  const PAUSE = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5 H5 V10.5 H2.5 Z M7 1.5 H9.5 V10.5 H7 Z" fill="currentColor"/></svg>';
+  const streetView = pt => pt ? `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${encodeURIComponent(pt)}` : "";
+
+  // Today: a 2022 aerial photo of the commitment's shapes (16:10, padded), with the shapes drawn on as SVG
+  function todayView(gid) {
+    const crs = L.CRS.EPSG3857, W = 960, H = 600;
+    const shapes = tk.shapes.filter(s => s.gid === gid);
+    const each = (c, fn) => typeof c[0] === "number" ? fn(c) : c.forEach(x => each(x, fn));
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const s of shapes) each(s.feature.geometry.coordinates, ([lon, lat]) => {
+      const p = crs.project(L.latLng(lat, lon));
+      x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y);
+    });
+    let w = Math.max((x1 - x0) * 1.3, 360), h = Math.max((y1 - y0) * 1.3, 225);
+    if (w / h > W / H) h = w * H / W; else w = h * W / H;
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, box = { x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 };
+    const px = ([lon, lat]) => { const p = crs.project(L.latLng(lat, lon)); return [(p.x - box.x0) / w * W, (box.y1 - p.y) / h * H]; };
+    const ring = r => "M" + r.map(c => px(c).map(v => v.toFixed(1)).join(" ")).join("L");
+    const d = g => g.type === "LineString" ? ring(g.coordinates)
+      : g.type === "MultiLineString" ? g.coordinates.map(ring).join("")
+      : g.type === "Polygon" ? g.coordinates.map(r => ring(r) + "Z").join("")
+      : g.type === "MultiPolygon" ? g.coordinates.map(poly => poly.map(r => ring(r) + "Z").join("")).join("") : "";
+    let svg = "";
+    for (const s of shapes.slice().sort((a, b) => a.rank - b.rank)) {
+      const g = s.feature.geometry, p = s.feature.properties, plan = p.role === "plan";
+      const c = p.look === "flood" || p.look === "floodway" ? "var(--t-flood)" : p.look === "marsh" ? "var(--z-open)" : `var(${statusOf(s.status).token})`;
+      const dash = plan ? ' stroke-dasharray="11 8"' : "";
+      if (/Point/.test(g.type)) {
+        for (const pt of g.type === "Point" ? [g.coordinates] : g.coordinates) {
+          const [x, y] = px(pt);
+          svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" style="fill:${plan ? "rgba(255,255,255,.35)" : c};stroke:${plan ? c : "#fff"}" stroke-width="3.5"${dash}/>`;
+        }
+      } else if (/Polygon/.test(g.type)) {
+        const fill = p.look === "floodway" ? 0.5 : p.look ? 0.3 : plan ? 0.12 : 0.35;
+        svg += `<path d="${d(g)}" fill-rule="evenodd" style="fill:${c};stroke:${c}" fill-opacity="${fill}" stroke-width="2.5"${dash}/>`;
+      } else {
+        svg += `<path d="${d(g)}" fill="none" stroke="#fff" stroke-opacity="0.85" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`
+          + `<path d="${d(g)}" fill="none" style="stroke:${c}" stroke-width="5.5" stroke-linecap="${plan ? "butt" : "round"}" stroke-linejoin="round"${dash}/>`;
+      }
+    }
+    return { url: vividUrl(box.x0, box.y0, box.x1, box.y1, W, H), W, H, svg: `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${svg}</svg>` };
+  }
+
+  // Enlarged picture, with previous / next through the same tab's pictures
+  const lb = document.getElementById("lightbox");
+  const lbState = { items: [], i: 0 };
+  function lbShow(i) {
+    const items = lbState.items;
+    lbState.i = (i + items.length) % items.length;
+    const it = items[lbState.i];
+    const stage = lb.querySelector(".lb-stage");
+    stage.className = "lb-stage" + (it.photo ? " photo" : "");
+    stage.style.aspectRatio = `${it.W} / ${it.H}`;
+    stage.innerHTML = `<img src="${esc(it.src)}" alt="${esc(it.alt)}">${it.svg || ""}`;
+    lb.querySelector(".lb-cap").innerHTML = it.cap + (items.length > 1 ? ` <span class="muted">(${lbState.i + 1} of ${items.length})</span>` : "");
+    for (const b of lb.querySelectorAll(".lb-prev, .lb-next")) b.hidden = items.length < 2;
+  }
+  function lbOpen(items, i) {
+    lbState.items = items;
+    lbShow(i);
+    if (typeof lb.showModal === "function") lb.showModal(); else lb.setAttribute("open", "");
+  }
+  lb.querySelector(".lb-prev").addEventListener("click", () => lbShow(lbState.i - 1));
+  lb.querySelector(".lb-next").addEventListener("click", () => lbShow(lbState.i + 1));
+  lb.querySelector(".lb-close").addEventListener("click", () => lb.close());
+  lb.addEventListener("click", e => { if (e.target === lb) lb.close(); }); // a click on the backdrop
+  lb.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") lbShow(lbState.i - 1);
+    if (e.key === "ArrowRight") lbShow(lbState.i + 1);
+  });
+
+  function buildMedia(gid, row) {
+    const v = visuals[gid] || {};
+    const tabs = TABS.filter(([key]) => key === "Today" || v[key]);
+    const wrap = document.createElement("div");
+    wrap.className = "media";
+    wrap.innerHTML = `<div class="media-tabs" role="tablist" aria-label="Pictures of this commitment">`
+      + tabs.map(([key, label], i) => `<button type="button" role="tab" data-tab="${key}" aria-selected="${i === 0}">${label}</button>`).join("")
+      + `</div><div class="media-stage"></div><div class="media-ctrl" hidden></div><p class="media-cap"></p><div class="media-links"></div>`;
+    const [stage, ctrl, cap, links] = [".media-stage", ".media-ctrl", ".media-cap", ".media-links"].map(q => wrap.querySelector(q));
+    let tab = tabs[0][0], frame = 0, timer = null, today = null;
+    const frames = () => tab === "Today" ? [today] : v[tab];
+    const caption = f => tab === "Today"
+      ? `<b>Today:</b> 2022 aerial photo, with this commitment drawn on top. Maxar Vivid imagery, licensed to USDA; Hawaiʻi Statewide GIS Program.`
+      : `<b>${esc(f["Caption"])}</b> ${linkOut(f["Link"], f["Source"])}`;
+    const stop = () => {
+      clearInterval(timer);
+      timer = null;
+      const b = ctrl.querySelector(".media-play");
+      if (b) { b.innerHTML = PLAY; b.setAttribute("aria-label", "Play"); }
+    };
+    function show(i) {
+      const fs = frames();
+      frame = (i + fs.length) % fs.length;
+      stage.querySelectorAll("img.frame").forEach((im, k) => im.classList.toggle("on", k === frame));
+      cap.innerHTML = caption(fs[frame]);
+      const range = ctrl.querySelector("input");
+      if (range) range.value = frame;
+      for (const n of wrap.querySelectorAll(".media-n")) n.textContent = `${frame + 1} of ${fs.length}`;
+    }
+    function render() {
+      stop();
+      for (const b of wrap.querySelectorAll('[role="tab"]')) b.setAttribute("aria-selected", String(b.dataset.tab === tab));
+      if (tab === "Today" && !today) today = todayView(gid);
+      const fs = frames();
+      const ratio = tab === "Today" ? today.H / today.W : Math.max(...fs.map(f => Number(f["Height"]) / Number(f["Width"])));
+      stage.style.aspectRatio = `1 / ${ratio.toFixed(4)}`;
+      stage.className = "media-stage" + (tab === "Today" ? " photo" : "");
+      stage.innerHTML = tab === "Today"
+        ? `<div class="media-wait">Loading the 2022 aerial photo…</div><img class="frame on" src="${esc(today.url)}" alt="2022 aerial photo of this commitment's area" loading="lazy">${today.svg}`
+        : fs.map((f, k) => `<img class="frame${k ? "" : " on"}" src="${esc(f["Image"])}" alt="${esc(f["Caption"])}" loading="lazy">`).join("");
+      stage.insertAdjacentHTML("beforeend", '<button type="button" class="media-open" aria-label="Enlarge picture"></button>');
+      const seq = fs.length > 1 && fs[0]["Sequence"];
+      if (fs.length > 1 && !seq) {
+        stage.insertAdjacentHTML("beforeend", '<button type="button" class="media-nav prev" aria-label="Previous picture">‹</button>'
+          + '<button type="button" class="media-nav next" aria-label="Next picture">›</button><span class="media-tag media-n"></span>');
+      }
+      ctrl.hidden = !seq;
+      ctrl.innerHTML = seq ? `<button type="button" class="media-play" aria-label="Play">${PLAY}</button>`
+        + `<input type="range" min="0" max="${fs.length - 1}" step="1" value="0" aria-label="${esc(fs[0]["Sequence"])}"><span class="media-n"></span>` : "";
+      if (tab === "Today") {
+        const img = stage.querySelector("img.frame"), wait = stage.querySelector(".media-wait");
+        img.addEventListener("load", () => wait.remove());
+        img.addEventListener("error", () => { wait.textContent = "The aerial photo did not load."; });
+      }
+      links.innerHTML = tab === "Today"
+        ? [linkOut(streetView(row["Street View point"]), "Look around in Google Street View"),
+           '<button type="button" class="link-btn" data-aerial>Show the aerial photo on the map</button>'].filter(Boolean).join("")
+        : "";
+      show(0);
+    }
+    wrap.querySelector(".media-tabs").addEventListener("click", e => {
+      const b = e.target.closest('[role="tab"]');
+      if (b && b.dataset.tab !== tab) { tab = b.dataset.tab; render(); }
+    });
+    stage.addEventListener("click", e => {
+      if (e.target.closest(".media-nav.prev")) return show(frame - 1);
+      if (e.target.closest(".media-nav.next")) return show(frame + 1);
+      if (!e.target.closest(".media-open")) return;
+      stop();
+      const items = frames().map(f => tab === "Today"
+        ? { src: f.url, alt: "2022 aerial photo", W: f.W, H: f.H, svg: f.svg, photo: true, cap: caption(f) }
+        : { src: f["Image"], alt: f["Caption"], W: Number(f["Width"]), H: Number(f["Height"]), cap: caption(f) });
+      lbOpen(items, frame);
+    });
+    ctrl.addEventListener("input", e => { if (e.target.matches("input")) { stop(); show(Number(e.target.value)); } });
+    ctrl.addEventListener("click", e => {
+      if (!e.target.closest(".media-play")) return;
+      if (timer) return stop();
+      const last = frames().length - 1;
+      if (frame >= last) show(0);
+      const b = ctrl.querySelector(".media-play");
+      b.innerHTML = PAUSE;
+      b.setAttribute("aria-label", "Pause");
+      timer = setInterval(() => (frame >= last ? stop() : show(frame + 1)), reduceMotion ? 2000 : 1300);
+    });
+    links.addEventListener("click", e => {
+      if (!e.target.closest("[data-aerial]")) return;
+      setShade("aerial");
+      map.fitBounds(boundsOf(tk.shapes.filter(s => s.gid === gid)), fitPad);
+      if (getComputedStyle(document.querySelector(".panel")).overflowY !== "auto")
+        document.querySelector(".map-wrap").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+    });
+    render();
+    wrap.stop = stop;
+    return wrap;
+  }
+
   (async () => {
     const list = document.getElementById("tk-list");
     try {
-      const [goalRows, actionRows, shapes] = await Promise.all([
+      const [goalRows, actionRows, shapes, visualRows] = await Promise.all([
         fetchCsv("data/tracker/plan_goals.csv"),
         fetchCsv("data/tracker/plan_actions.csv"),
         fetch("data/tracker/tracker_features.geojson").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
+        fetchCsv("data/tracker/plan_visuals.csv").catch(() => []), // the tracker still works without its pictures
       ]);
+      for (const r of visualRows) ((visuals[r["Goal ID"]] ||= {})[r["Tab"]] ||= []).push(r);
       for (const row of goalRows) tk.goals[row["Goal ID"]] = { row, steps: [] };
       for (const row of actionRows) {
         const g = tk.goals[row["Goal ID"]];
@@ -1399,7 +1683,7 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
         const g = tk.goals[gid];
         if (!g) continue;
         const status = step ? step.row["Status"] : g.row["Status"];
-        const s = { ...shapeFor(f, gid, status), gid, overview: p.overview !== false, role: p.role };
+        const s = { ...shapeFor(f, gid, status), gid, overview: p.overview !== false, role: p.role, feature: f, status };
         s.layer.bindPopup(step ? stepPopup(step.row, g.row, p) : p.role === "context" ? contextPopup(g.row, p) : planPopup(g.row, p),
           { maxWidth: 300, autoPanPadding: [24, 24] });
         s.layer.on("click", () => { if (tk.focus !== gid) openGoal(gid, { fit: false, keepPopup: true }); });
@@ -1431,7 +1715,11 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
           head.id = "tk-" + gid;
           head.setAttribute("aria-expanded", "false");
           head.setAttribute("aria-controls", "tkb-" + gid);
-          head.innerHTML = `${chip(row["Status"])}<span class="goal-title">${esc(row["Plan commitment"])}</span>${prog}`;
+          const planPics = (visuals[gid] || {})["The plan"]; // a phasing sequence shows its final buildout
+          const thumb = planPics && planPics[planPics[0]["Sequence"] ? planPics.length - 1 : 0];
+          head.innerHTML = `${chip(row["Status"])}<span class="goal-title">${esc(row["Plan commitment"])}</span>${prog}`
+            + (thumb ? `<img class="goal-thumb" src="${esc(thumb["Image"])}" alt="" loading="lazy">` : "");
+          head.classList.toggle("has-thumb", !!thumb);
           head.addEventListener("click", () => openGoal(tk.focus === gid ? null : gid));
           const body = document.createElement("div");
           body.className = "goal-body";
@@ -1450,9 +1738,11 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
           body.innerHTML = `<p class="goal-sum">${esc(row["Status as of November 2026"])}</p>${plan}`
             + (steps ? `<ol class="steps">${steps}</ol>` : "")
             + (row["Evidence link"] ? `<p style="margin:0">${linkOut(row["Evidence link"], "Permit data behind these counts")}</p>` : "");
+          const media = buildMedia(gid, row); // pictures first: the plan's vision, then and today
+          body.prepend(media);
           card.append(head, body);
           box.appendChild(card);
-          Object.assign(g, { card, head, body });
+          Object.assign(g, { card, head, body, media });
         }
         list.append(h, box);
       }

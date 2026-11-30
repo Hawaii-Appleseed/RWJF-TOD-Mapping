@@ -15,3 +15,6 @@ map/
 !data/zoning/*.csv
 !data/tracker/*.csv
 __pycache__/
+
+# downloads used by scripts/build_plan_images.py
+_cache/

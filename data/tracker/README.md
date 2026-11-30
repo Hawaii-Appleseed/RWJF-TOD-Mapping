@@ -10,6 +10,7 @@ Link to one commitment with its Goal ID, for example `#tracker/S2` for sidewalks
 |---|---:|---|
 | `plan_goals.csv` | 12 | One row per commitment: its theme, the plan's own words and page, a status, and a summary of what has happened. The two housing goals also have a `Progress` and `Progress target` (homes permitted against the plan's 2030 target). |
 | `plan_actions.csv` | 24 | One row per dated step under a commitment: what was done, approved, proposed or built instead. Each has one source and a link to it. `Goal ID` ties it to `plan_goals.csv`. |
+| `plan_visuals.csv` | 26 | The pictures in each commitment's picture panel. `Tab` is `The plan` (the plan's illustrations of what it wants) or `In 2014` (the plan's photos and drawings of conditions then). Each row has the image file in `img/plan/`, its size, the plan's own caption where it has one, and the page it comes from. Rows that share a `Sequence` play in order with a slider (the plan's phasing figures). Every commitment also gets a `Today` tab, a 2022 aerial photo of its shapes, plus a Street View link at the `Street View point` in `plan_goals.csv`. |
 | `tracker_features.geojson` | 31 | Map shapes. Each feature's `id` is a Goal ID or an Action ID. `role` is `plan` (where the plan put the commitment, drawn dashed), `action` (a step, drawn solid) or `context` (the marsh and the floodway). `overview` says whether the shape shows before a commitment is picked. `approx` marks shapes drawn from a written description. |
 
 **Statuses for commitments:** Done · Partly done · In the pipeline (approved, designed or out to bid, not built) · Changed course (the goal was met another way) · Little or no progress.
@@ -31,6 +32,9 @@ Link to one commitment with its Goal ID, for example `#tracker/S2` for sidewalks
 - **Kapakahi Stream** comes from the DLNR Division of Aquatic Resources streams layer. FEMA's surface-water layer also has a "Kapakahi Stream #1," but that is a different stream in east Honolulu.
 - **Flood zones** are FEMA's National Flood Hazard Layer (current effective maps), clipped to ½ mile of Pouhala station. The floodway shown is the part along Kapakahi Stream.
 - **Pouhala Marsh** is the DLNR Division of Forestry and Wildlife sanctuary boundary.
+
+- **Pictures.** Plan illustrations are cut from the full [Waipahu Neighborhood TOD Plan](https://www.honolulu.gov/tod/wp-content/uploads/sites/73/2025/02/Waipahu_TOD_Plan_Adopted.pdf) (printed page = PDF page − 6) and its Executive Summary, or taken from the sharper copies the City posts on its TOD station pages. Figures 21 and 22 (phasing, pp. 84 and 86) are cut into their six panels. `scripts/build_plan_images.py` rebuilds every file in `img/plan/`.
+- **Aerial photo.** Maxar Vivid 2022 imagery, licensed to the U.S. Department of Agriculture and served by the Hawaiʻi Statewide GIS Program (`SoH_Imagery/Vivid_2022`). The license allows public display by nonprofits and bars commercial use. The map can also show it as a background ("2022 aerial photo" under Map layers).
 
 ## Updating
 
