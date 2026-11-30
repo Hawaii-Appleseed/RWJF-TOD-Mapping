@@ -232,7 +232,7 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
 
 /* Picture panel in each commitment: the plan's own illustrations, photos from 2014, and today's aerial photo */
 .media { display: grid; gap: 6px; }
-.media-tabs { display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: var(--line); width: fit-content; max-width: 100%; }
+.media-tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 8px; background: var(--line); width: fit-content; max-width: 100%; }
 .media-tabs button {
   font: inherit; font-size: 12px; font-weight: 600; padding: 4px 10px; border: 0; border-radius: 6px;
   background: transparent; color: var(--muted); cursor: pointer;
@@ -440,7 +440,7 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
         <h2 id="h-tk-about">About the tracker</h2>
         <p>Commitments are quoted from the plan's <a href="https://www.honolulu.gov/tod/wp-content/uploads/sites/73/2025/02/Waipahu_TOD_Plan_Exec_Summary.pdf" target="_blank" rel="noopener">Executive Summary</a>, with page numbers, and follow Hawaiʻi Appleseed's review of the plan for its report <i>Missed Connections</i>. The bikeshare docks come from that review and are not in the Executive Summary. Keawalau is a City-approved project, not part of the plan.</p>
         <p>Each step links to one source. The sidewalk commitment also lists City Complete Streets projects in the station areas that the plan does not name. Shapes marked approximate are drawn from a written description, such as "about two blocks" or a street corner.</p>
-        <p>Pictures under "The plan" and "Then (2014)" are the plan's own illustrations, photos and drawings, credited with their page. "Today" is a 2022 aerial photo (Maxar Vivid imagery, licensed to the U.S. Department of Agriculture and published by the Hawaiʻi Statewide GIS Program) with the commitment drawn on top.</p>
+        <p>Pictures under "The plan" and "Then (2014)" are the plan's own illustrations, photos and drawings, credited with their page. "Done elsewhere" shows real places that have done what the plan promised, in openly licensed photos from Wikimedia Commons (Creative Commons or public domain), each credited to its photographer with a link to read about the project. "Today" is a 2022 aerial photo (Maxar Vivid imagery, licensed to the U.S. Department of Agriculture and published by the Hawaiʻi Statewide GIS Program) with the commitment drawn on top.</p>
         <p>Statuses as of November 2026. <a href="https://github.com/Hawaii-Appleseed/RWJF-TOD-Mapping/tree/main/data/tracker" target="_blank" rel="noopener">Data files and method</a>.</p>
       </section>
     </div>
@@ -1480,7 +1480,8 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
   // photos and drawings of conditions at the time) and "Today" (the 2022 aerial photo with the commitment drawn on).
   // Pictures and captions come from data/tracker/plan_visuals.csv.
   const visuals = {};
-  const TABS = [["The plan", "The plan"], ["In 2014", "Then (2014)"], ["Today", "Today"]];
+  // "Elsewhere": a real photo of a place that has done what the plan promised (data/tracker/elsewhere.csv)
+  const TABS = [["The plan", "The plan"], ["Elsewhere", "Done elsewhere"], ["In 2014", "Then (2014)"], ["Today", "Today"]];
   const PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5 L10.5 6 L3 10.5 Z" fill="currentColor"/></svg>';
   const PAUSE = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5 H5 V10.5 H2.5 Z M7 1.5 H9.5 V10.5 H7 Z" fill="currentColor"/></svg>';
   const streetView = pt => pt ? `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${encodeURIComponent(pt)}` : "";
@@ -1564,9 +1565,14 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
     const [stage, ctrl, cap, links] = [".media-stage", ".media-ctrl", ".media-cap", ".media-links"].map(q => wrap.querySelector(q));
     let tab = tabs[0][0], frame = 0, timer = null, today = null;
     const frames = () => tab === "Today" ? [today] : v[tab];
+    // Photos from elsewhere carry their full credit: photographer, license, and the Commons page
+    const credit = f => `Photo: <a href="${esc(f["Photo page"])}" target="_blank" rel="noopener">${esc(f["Photographer"] || "Wikimedia Commons")}</a>, `
+      + (f["License link"] ? `<a href="${esc(f["License link"])}" target="_blank" rel="noopener">${esc(f["License"])}</a>` : esc(f["License"]));
     const caption = f => tab === "Today"
       ? `<b>Today:</b> 2022 aerial photo, with this commitment drawn on top. Maxar Vivid imagery, licensed to USDA; Hawaiʻi Statewide GIS Program.`
-      : `<b>${esc(f["Caption"])}</b> ${linkOut(f["Link"], f["Source"])}`;
+      : tab === "Elsewhere"
+        ? `<b>${esc(f["Caption"])}</b> ` + [linkOut(f["About link"], f["About"]), credit(f)].filter(Boolean).join(" · ")
+        : `<b>${esc(f["Caption"])}</b> ${linkOut(f["Link"], f["Source"])}`;
     const stop = () => {
       clearInterval(timer);
       timer = null;
@@ -1589,7 +1595,7 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
       const fs = frames();
       const ratio = tab === "Today" ? today.H / today.W : Math.max(...fs.map(f => Number(f["Height"]) / Number(f["Width"])));
       stage.style.aspectRatio = `1 / ${ratio.toFixed(4)}`;
-      stage.className = "media-stage" + (tab === "Today" ? " photo" : "");
+      stage.className = "media-stage" + (tab === "Today" || tab === "Elsewhere" ? " photo" : "");
       stage.innerHTML = tab === "Today"
         ? `<div class="media-wait">Loading the 2022 aerial photo…</div><img class="frame on" src="${esc(today.url)}" alt="2022 aerial photo of this commitment's area" loading="lazy">${today.svg}`
         : fs.map((f, k) => `<img class="frame${k ? "" : " on"}" src="${esc(f["Image"])}" alt="${esc(f["Caption"])}" loading="lazy">`).join("");
@@ -1624,7 +1630,7 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
       stop();
       const items = frames().map(f => tab === "Today"
         ? { src: f.url, alt: "2022 aerial photo", W: f.W, H: f.H, svg: f.svg, photo: true, cap: caption(f) }
-        : { src: f["Image"], alt: f["Caption"], W: Number(f["Width"]), H: Number(f["Height"]), cap: caption(f) });
+        : { src: f["Image"], alt: f["Caption"], W: Number(f["Width"]), H: Number(f["Height"]), cap: caption(f), photo: tab === "Elsewhere" });
       lbOpen(items, frame);
     });
     ctrl.addEventListener("input", e => { if (e.target.matches("input")) { stop(); show(Number(e.target.value)); } });
@@ -1653,13 +1659,15 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
   (async () => {
     const list = document.getElementById("tk-list");
     try {
-      const [goalRows, actionRows, shapes, visualRows] = await Promise.all([
+      const [goalRows, actionRows, shapes, visualRows, elsewhereRows] = await Promise.all([
         fetchCsv("data/tracker/plan_goals.csv"),
         fetchCsv("data/tracker/plan_actions.csv"),
         fetch("data/tracker/tracker_features.geojson").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
         fetchCsv("data/tracker/plan_visuals.csv").catch(() => []), // the tracker still works without its pictures
+        fetchCsv("data/tracker/elsewhere.csv").catch(() => []),
       ]);
       for (const r of visualRows) ((visuals[r["Goal ID"]] ||= {})[r["Tab"]] ||= []).push(r);
+      for (const r of elsewhereRows) if (r["Image"]) ((visuals[r["Goal ID"]] ||= {})["Elsewhere"] ||= []).push(r);
       for (const row of goalRows) tk.goals[row["Goal ID"]] = { row, steps: [] };
       for (const row of actionRows) {
         const g = tk.goals[row["Goal ID"]];
