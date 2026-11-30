@@ -5,6 +5,7 @@ data/*
 !data/station_area/
 !data/parcels/
 !data/zoning/
+!data/tracker/
 out/
 map/
 *.csv
@@ -12,4 +13,5 @@ map/
 !data/services/*.csv
 !data/station_area/*.csv
 !data/zoning/*.csv
+!data/tracker/*.csv
 __pycache__/
