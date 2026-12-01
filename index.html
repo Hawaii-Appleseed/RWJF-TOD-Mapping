@@ -1186,11 +1186,18 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
   })();
 
   // Everyday services and the station-area profile, read from data/services/ and data/station_area/
-  const fetchCsv = async path => {
-    const res = await fetch(path, { cache: "no-cache" }); // check for a newer file each visit (an unchanged one is not re-sent)
-    if (!res.ok) throw new Error(path + ": HTTP " + res.status);
-    return parseCsv((await res.text()).replace(/^﻿/, ""));
+  // Fetch a data file, checking for a newer copy each visit (an unchanged one is not re-sent). GitHub Pages can
+  // answer 503 for a moment right after a deploy, so server and network errors get two more tries.
+  const fetchData = async path => {
+    for (let i = 0; ; i++) {
+      let res = null;
+      try { res = await fetch(path, { cache: "no-cache" }); } catch (err) { if (i >= 2) throw err; }
+      if (res && res.ok) return res;
+      if (res && (res.status < 500 || i >= 2)) throw new Error(path + ": HTTP " + res.status);
+      await new Promise(r => setTimeout(r, 800 * (i + 1)));
+    }
   };
+  const fetchCsv = async path => parseCsv((await (await fetchData(path)).text()).replace(/^﻿/, ""));
   const keyOf = s => String(s || "").normalize("NFKD").replace(/[^A-Za-z0-9]/g, "").toLowerCase();
   const SERVICE_GROUPS = {
     food: { token: "--s-food", cats: ["Supermarket", "Grocery, produce, meat or fish market", "Convenience store"] },
@@ -2161,7 +2168,7 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
       const [goalRows, actionRows, shapes, visualRows, elsewhereRows] = await Promise.all([
         fetchCsv("data/tracker/plan_goals.csv"),
         fetchCsv("data/tracker/plan_actions.csv"),
-        fetch("data/tracker/tracker_features.geojson", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
+        fetchData("data/tracker/tracker_features.geojson").then(r => r.json()),
         fetchCsv("data/tracker/plan_visuals.csv").catch(() => []), // the tracker still works without its pictures
         fetchCsv("data/tracker/elsewhere.csv").catch(() => []),
       ]);
