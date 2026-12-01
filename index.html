@@ -272,6 +272,74 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
 .lightbox button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .media-stage img.frame { transition: none; } }
 
+/* Map-list highlighting: hover a card, step or timeline entry to light up its shapes, and the reverse */
+.pm.tk-dim { opacity: 0.25; }
+.tk-act, .tk-plan { transition: transform 0.15s ease; }
+.pm.tk-hot .tk-act, .pm.tk-hot .tk-plan { transform: scale(1.35); }
+.goal.hot > .goal-head { background: var(--accent-soft); }
+.leaflet-tooltip.tk-tip { white-space: normal; max-width: 250px; }
+.leaflet-tooltip.tk-tip b { display: block; }
+.leaflet-tooltip.tk-tip span { color: var(--muted); font-size: 11.5px; }
+
+/* Scorecard: segments jump to a commitment; statuses filter the list and the map */
+.scorebar button { flex: 1; border: 0; padding: 0; background: var(--c); cursor: pointer; transition: filter 0.15s ease, transform 0.15s ease; }
+.scorebar button:hover, .scorebar button:focus-visible { filter: brightness(1.18); transform: scaleY(1.35); outline: none; }
+.tk-filter {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 3px 6px; margin: 0 -6px; border: 0; border-radius: 6px;
+  background: none; color: inherit; font: inherit; font-size: 13px; text-align: left; cursor: pointer;
+}
+.tk-filter:hover, .tk-filter[aria-pressed="true"] { background: var(--accent-soft); }
+.tk-filter .n { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+.legend.filtering .tk-filter[aria-pressed="false"] { opacity: 0.5; }
+.tk-filter:focus-visible, .tour button:focus-visible, .tl-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tk-start {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 8px 14px; border: 0; border-radius: 999px;
+  background: var(--accent); color: var(--accent-fg); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.tk-start svg { width: 11px; height: 11px; }
+.tk-mode { margin: 2px 0 6px; }
+
+/* Timeline: everything that has happened since the plan, by date */
+.tl { position: relative; list-style: none; margin: 4px 0 0; padding: 0; }
+.tl::before { content: ""; position: absolute; left: 14px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
+.tl-year { position: relative; margin: 14px 0 2px; padding-left: 34px; font-size: 13px; font-weight: 700; }
+.tl-year:first-child { margin-top: 4px; }
+.tl-btn {
+  position: relative; display: grid; gap: 1px; width: 100%; padding: 6px 6px 6px 34px; border: 0; border-radius: 6px;
+  background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.tl-btn:hover, .tl-item.hot .tl-btn, .tl-item[aria-current="true"] .tl-btn { background: var(--accent-soft); }
+.tl-dot {
+  position: absolute; left: 3px; top: 7px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--c); color: var(--panel); box-shadow: 0 0 0 3px var(--panel);
+}
+.tl-dot svg { width: 12px; height: 12px; }
+.tl-item.future .tl-dot { background: var(--panel); color: var(--c); border: 2px dashed var(--c); }
+.tl-date { font-size: 11.5px; color: var(--muted); }
+.tl-t { font-size: 13px; font-weight: 600; line-height: 1.35; }
+.tl-g { font-size: 12px; color: var(--muted); }
+.tl-src { padding: 0 6px 4px 34px; font-size: 12px; }
+.tl-src a { color: var(--accent); }
+
+/* Guided tour: a card over the map with Back / Next */
+.tour {
+  position: absolute; z-index: 1000; left: 50%; bottom: 12px; transform: translateX(-50%); width: min(470px, calc(100% - 24px));
+  display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: var(--shadow);
+}
+.tour-top { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.tour-x { margin-left: auto; width: 26px; height: 26px; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 15px; cursor: pointer; }
+.tour-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: start; }
+.tour-body .goal-title { font-size: 15px; }
+.tour-body p { grid-column: 1; margin: 0; font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.tour-body img { grid-column: 2; grid-row: 1 / span 3; width: 104px; height: 72px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); background: #fff; }
+.tour-ctrl { display: flex; align-items: center; gap: 8px; }
+.tour-ctrl button { font: inherit; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--fg); }
+.tour-ctrl button[disabled] { opacity: 0.4; cursor: default; }
+.tour-ctrl .tour-next { margin-left: auto; border-color: var(--accent); background: var(--accent); color: var(--accent-fg); }
+.tour-ctrl .link-btn { border: 0; padding: 6px 4px; font-weight: 500; }
+.tour .scorebar { margin-top: 4px; grid-column: 1 / -1; }
+@media (max-width: 820px) { .tour-body img { width: 84px; height: 60px; } .tour-body p { -webkit-line-clamp: 3; } }
+
 /* Thumbnails on the collapsed commitment cards */
 .goal-head.has-thumb { grid-template-columns: minmax(0, 1fr) 76px; column-gap: 10px; }
 .goal-head.has-thumb > :not(.goal-thumb) { grid-column: 1; }
@@ -404,6 +472,8 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
         <p class="also" style="margin: 0 0 10px">In 2014 the City adopted the Waipahu Neighborhood TOD Plan for the two station areas. This tracker shows what the plan and related City decisions committed to, and what had happened by November 2026. Pick a commitment to see it on the map.</p>
         <div class="scorebar" id="tk-bar" role="img" aria-label="Status of the commitments"></div>
         <ul class="legend" id="tk-legend"></ul>
+        <p class="legend-note" id="tk-filter-note">Click a status to show only those commitments, or a bar segment to open one.</p>
+        <button type="button" class="tk-start" id="tour-start"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5 L10.5 6 L3 10.5 Z" fill="currentColor"/></svg>Take the tour</button>
       </section>
 
       <!-- Shared by both views: setView moves this section into whichever view is showing -->
@@ -430,7 +500,12 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
 
       <section id="tk-list-section" aria-labelledby="h-tk-list">
         <div class="tk-tools"><h2 id="h-tk-list">Commitments</h2><button type="button" class="link-btn" id="tk-all" hidden>Show all on the map</button></div>
+        <div class="seg tk-mode" id="tk-mode">
+          <button type="button" data-mode="list" aria-pressed="true">By commitment</button>
+          <button type="button" data-mode="timeline" aria-pressed="false">Timeline</button>
+        </div>
         <div id="tk-list"><p class="also">Loading the tracker…</p></div>
+        <ol class="tl" id="tk-timeline" aria-label="What has happened since the plan, by date" hidden></ol>
       </section>
 
       <section aria-labelledby="h-tk-key">
@@ -443,6 +518,7 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
         <p>Commitments are quoted from the plan's <a href="https://www.honolulu.gov/tod/wp-content/uploads/sites/73/2025/02/Waipahu_TOD_Plan_Exec_Summary.pdf" target="_blank" rel="noopener">Executive Summary</a>, with page numbers, and follow Hawaiʻi Appleseed's review of the plan for its report <i>Missed Connections</i>. The bikeshare docks come from that review and are not in the Executive Summary. Keawalau is a City-approved project, not part of the plan.</p>
         <p>Each step links to one source. The sidewalk commitment also lists City Complete Streets projects in the station areas that the plan does not name. Shapes marked approximate are drawn from a written description, such as "about two blocks" or a street corner.</p>
         <p>Pictures under "The plan" and "Then (2014)" are the plan's own illustrations, photos and drawings, credited with their page. "Done elsewhere" shows real places that have done what the plan promised, in openly licensed photos from Wikimedia Commons (Creative Commons or public domain), each credited to its photographer with a link to read about the project. "Today" is a 2022 aerial photo (Maxar Vivid imagery, licensed to the U.S. Department of Agriculture and published by the Hawaiʻi Statewide GIS Program) with the commitment drawn on top.</p>
+        <p>"Take the tour" steps through the commitments one at a time; Back and Next (or the arrow keys) move along, and Esc ends it. "Timeline" lists everything that has happened since the plan, by date. Hover over a commitment, step or date to light it up on the map, and click a status in the scorecard to show only those commitments.</p>
         <p>To look around at street level, click anything on the map, including a parcel, a project, a building or a store, and follow "Look around in Street View". It opens Google Street View at that spot in a new tab.</p>
         <p>Statuses as of November 2026. <a href="https://github.com/Hawaii-Appleseed/RWJF-TOD-Mapping/tree/main/data/tracker" target="_blank" rel="noopener">Data files and method</a>.</p>
       </section>
@@ -548,6 +624,15 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
 
   <main class="map-wrap">
     <div id="map" role="region" aria-label="Map of the Waipahu rail station areas"></div>
+    <div class="tour" id="tour" role="region" aria-label="Guided tour of the plan's commitments" aria-live="polite" hidden>
+      <div class="tour-top"><span id="tour-n"></span><button type="button" class="tour-x" id="tour-end" aria-label="End the tour">✕</button></div>
+      <div class="tour-body" id="tour-body"></div>
+      <div class="tour-ctrl">
+        <button type="button" id="tour-prev">‹ Back</button>
+        <button type="button" class="link-btn" id="tour-more">Pictures and details</button>
+        <button type="button" class="tour-next" id="tour-next">Next ›</button>
+      </div>
+    </div>
   </main>
 </div>
 
@@ -1375,7 +1460,8 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
 
   map.createPane("tracker").style.zIndex = 410; // above the streets and districts, under the markers
   const trackerGroup = L.layerGroup();
-  const tk = { goals: {}, actions: {}, shapes: [], focus: null, ready: false };
+  const tk = { goals: {}, actions: {}, shapes: [], focus: null, ready: false,
+               hover: { gid: null, aid: null }, preview: null, filter: null, mode: "list" };
   const startHash = location.hash; // read before setView rewrites it, e.g. #tracker/S2 opens that commitment
 
   // ll: where Street View opens, the spot that was clicked (or the shape's own anchor before any click)
@@ -1410,8 +1496,14 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
       const html = dashed ? `<span class="tk-plan" style="${cvar(status)}"></span>` : `<span class="tk-act" style="${cvar(status)}">${svgIcon(status)}</span>`;
       const size = dashed ? 18 : 22;
       const icon = L.divIcon({ className: "pm", html, iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
-      const markers = pts.map(([lon, lat]) => L.marker([lat, lon], { icon, keyboard: false, title: p.label, zIndexOffset: dashed ? 0 : 200 }));
-      return { layer: L.featureGroup(markers), anchor: markers[0].getLatLng(), rank: 2, paint: () => {} };
+      const markers = pts.map(([lon, lat]) => L.marker([lat, lon], { icon, keyboard: false, zIndexOffset: dashed ? 0 : 200 }));
+      const layer = L.featureGroup(markers);
+      // Point symbols are HTML: highlight by class (the icon is rebuilt when re-added, so showShapes re-applies it)
+      const paint = (state = "normal") => layer.eachLayer(m => {
+        const el = m.getElement();
+        if (el) { el.classList.toggle("tk-dim", state === "dim"); el.classList.toggle("tk-hot", state === "hot"); }
+      });
+      return { layer, anchor: markers[0].getLatLng(), rank: 2, paint };
     }
     const lines = /LineString/.test(gtype);
     // The halo is made first: a feature group adds its layers in creation order, so it then sits under the line
@@ -1420,33 +1512,95 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
     const layer = L.featureGroup(halo ? [halo, main] : [main]);
     const coords = gtype === "LineString" ? f.geometry.coordinates : gtype === "MultiLineString" ? f.geometry.coordinates[0] : null;
     const anchor = coords ? L.latLng(coords[coords.length >> 1][1], coords[coords.length >> 1][0]) : main.getBounds().getCenter();
-    const paint = () => {
-      const c = tok(statusOf(status).token);
+    // state: "normal", "dim" (something else is highlighted) or "hot" (this is highlighted)
+    const paint = (state = "normal") => {
+      const c = tok(statusOf(status).token), k = state === "dim" ? 0.2 : 1, w = state === "hot" ? 2 : 0;
       if (lines) {
-        halo.setStyle({ color: tok("--panel"), weight: dashed ? 8 : 9, opacity: 0.85, lineCap: "round" });
-        main.setStyle({ color: c, weight: dashed ? 4.5 : 5.5, opacity: 1, lineCap: dashed ? "butt" : "round", dashArray: dashed ? "9 7" : null });
+        halo.setStyle({ color: tok("--panel"), weight: (dashed ? 8 : 9) + w, opacity: 0.85 * k, lineCap: "round" });
+        main.setStyle({ color: c, weight: (dashed ? 4.5 : 5.5) + w, opacity: k, lineCap: dashed ? "butt" : "round", dashArray: dashed ? "9 7" : null });
       } else if (p.look === "flood") {
-        main.setStyle({ color: tok("--t-flood"), weight: 1, opacity: 0.7, fillColor: tok("--t-flood"), fillOpacity: 0.18 });
+        main.setStyle({ color: tok("--t-flood"), weight: 1 + w / 2, opacity: 0.7 * k, fillColor: tok("--t-flood"), fillOpacity: 0.18 * k });
       } else if (p.look === "floodway") {
-        main.setStyle({ color: tok("--t-flood"), weight: 1.5, opacity: 0.9, fillColor: tok("--t-flood"), fillOpacity: 0.45 });
+        main.setStyle({ color: tok("--t-flood"), weight: 1.5 + w / 2, opacity: 0.9 * k, fillColor: tok("--t-flood"), fillOpacity: 0.45 * k });
       } else if (p.look === "marsh") {
-        main.setStyle({ color: tok("--z-open"), weight: 1.5, opacity: 1, fillColor: tok("--z-open"), fillOpacity: 0.55 });
+        main.setStyle({ color: tok("--z-open"), weight: 1.5 + w / 2, opacity: k, fillColor: tok("--z-open"), fillOpacity: 0.55 * k });
       } else {
-        main.setStyle({ color: c, weight: 2, opacity: 1, dashArray: dashed ? "7 5" : null, fillColor: c, fillOpacity: dashed ? 0.1 : 0.3 });
+        main.setStyle({ color: c, weight: 2 + w, opacity: k, dashArray: dashed ? "7 5" : null, fillColor: c, fillOpacity: (dashed ? 0.1 : 0.3) * k });
       }
     };
     return { layer, anchor, rank: lines ? 1 : p.look === "flood" || dashed ? 0 : 0.5, paint };
   }
 
+  // A status filter (click a status in the scorecard) hides the other commitments in the list, timeline and map
+  const passes = gid => !tk.filter || tk.goals[gid]?.row["Status"] === tk.filter;
   function showShapes() {
-    const visible = s => tk.focus ? s.gid === tk.focus : s.overview;
+    // One commitment open: only its shapes. Otherwise the overview, plus a preview of a hovered commitment's other shapes
+    const visible = s => tk.focus ? s.gid === tk.focus : (s.overview && passes(s.gid)) || s.gid === tk.preview;
     for (const s of tk.shapes) if (!visible(s)) trackerGroup.removeLayer(s.layer);
     for (const s of tk.shapes) if (visible(s)) s.layer.addTo(trackerGroup);
     // Areas under lines: send the areas back, the biggest (lowest rank) last
     const areas = tk.shapes.filter(s => visible(s) && s.rank < 1).sort((a, b) => b.rank - a.rank);
     if (trackerGroup._map) for (const s of areas) s.layer.bringToBack();
+    for (const s of tk.shapes) if (s.rank === 2 && visible(s)) s.paint(s.state); // icons are rebuilt when re-added
   }
-  const repaintTracker = () => tk.shapes.forEach(s => s.paint());
+  const repaintTracker = () => tk.shapes.forEach(s => s.paint(s.state));
+
+  // Hover links the list and the map: a card, step or timeline entry lights up its shapes and dims the rest;
+  // a shape on the map lights up its card and timeline entries. preview: also show the commitment's hidden shapes.
+  function setHover(gid = null, aid = null, preview = false) {
+    if (tk.hover.gid === gid && tk.hover.aid === aid) return;
+    tk.hover = { gid, aid };
+    const want = preview && !tk.focus ? gid : null;
+    if (want !== tk.preview) { tk.preview = want; showShapes(); }
+    applyHighlight();
+  }
+  function applyHighlight() {
+    const { gid, aid } = tk.hover;
+    for (const s of tk.shapes) {
+      const st = aid ? (s.aid === aid ? "hot" : "dim") : gid ? (s.gid === gid ? "hot" : "dim") : "normal";
+      if (st !== s.state) { s.state = st; s.paint(st); }
+      if (st === "hot" && s.rank === 1 && trackerGroup.hasLayer(s.layer)) s.layer.bringToFront();
+    }
+    const owner = aid ? tk.actions[aid]?.row["Goal ID"] : gid;
+    for (const [id, g] of Object.entries(tk.goals)) g.card?.classList.toggle("hot", id === owner);
+    for (const li of document.querySelectorAll("#tk-timeline .tl-item"))
+      li.classList.toggle("hot", aid ? li.dataset.aid === aid : !!gid && li.dataset.gid === gid);
+  }
+
+  function applyFilter() {
+    const f = tk.filter;
+    for (const g of Object.values(tk.goals)) if (g.card) g.card.hidden = !passes(g.row["Goal ID"]);
+    for (const box of document.querySelectorAll("#tk-list .goals")) {
+      const any = [...box.children].some(c => !c.hidden);
+      box.hidden = !any;
+      if (box.previousElementSibling) box.previousElementSibling.hidden = !any; // the theme heading
+    }
+    let year = null, shown = 0;
+    for (const li of [...document.querySelectorAll("#tk-timeline > li")].reverse()) { // a year heading hides with its entries
+      if (li.classList.contains("tl-year")) { li.hidden = !shown; shown = 0; continue; }
+      li.hidden = !!f && !!li.dataset.gid && !passes(li.dataset.gid);
+      if (!li.hidden) shown++;
+    }
+    const legend = document.getElementById("tk-legend");
+    legend.classList.toggle("filtering", !!f);
+    for (const b of legend.querySelectorAll(".tk-filter")) b.setAttribute("aria-pressed", String(b.dataset.status === f));
+    const n = Object.values(tk.goals).filter(g => passes(g.row["Goal ID"])).length;
+    document.getElementById("tk-filter-note").innerHTML = f
+      ? `Showing ${n} of ${Object.keys(tk.goals).length} commitments: ${esc(f.toLowerCase())}. <button type="button" class="link-btn" data-clear>Show all</button>`
+      : "Click a status to show only those commitments, or a bar segment to open one.";
+    if (tk.focus && !passes(tk.focus)) openGoal(null, { fit: false });
+    showShapes();
+    applyHighlight();
+  }
+
+  // "By commitment" cards or the timeline
+  function setTkMode(mode) {
+    tk.mode = mode;
+    document.getElementById("tk-list").hidden = mode !== "list";
+    document.getElementById("tk-timeline").hidden = mode !== "timeline";
+    for (const b of document.querySelectorAll("#tk-mode button")) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+    document.getElementById("h-tk-list").textContent = mode === "list" ? "Commitments" : "Timeline";
+  }
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", repaintTracker);
   new MutationObserver(repaintTracker).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
@@ -1463,6 +1617,12 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
   }
   function openGoal(gid, { fit = true, keepPopup = false } = {}) {
     tk.focus = gid && tk.goals[gid] ? gid : null;
+    tk.preview = null;
+    // During the tour, opening a commitment by hand moves the tour to it
+    if (tour.on && !tour.moving && tk.focus) {
+      const k = tour.ids.indexOf(tk.focus) + 1;
+      if (k > 0 && k !== tour.i) { tour.i = k; tourCard(); }
+    }
     for (const [id, g] of Object.entries(tk.goals)) {
       const on = id === tk.focus;
       g.card.dataset.open = String(on);
@@ -1491,6 +1651,72 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
     if (reduceMotion) { map.fitBounds(b, { ...fitPad, maxZoom: 17 }); open(); }
     else { map.once("moveend", open); map.flyToBounds(b, { padding: [60, 60], maxZoom: 17, duration: 0.6 }); }
   }
+
+  // Guided tour: an intro, then each commitment in list order (only the filtered ones, if a filter is on).
+  // A card over the map shows the commitment; Back / Next, the arrow keys and Esc drive it.
+  const tourEl = document.getElementById("tour");
+  const tour = { on: false, moving: false, i: 0, ids: [] };
+  const panelScrolls = () => getComputedStyle(document.querySelector(".panel")).overflowY === "auto";
+  function tourCard() {
+    const n = tour.ids.length, body = document.getElementById("tour-body");
+    if (tour.i === 0) {
+      body.innerHTML = `<span class="goal-title">The 2014 plan in ${n} commitments</span>`
+        + `<p>In 2014 the City planned up to 4,500 more homes, a main street, a boulevard, a stream walk and more around the two Waipahu rail stations. Step through what has happened to each.</p>`
+        + `<div class="scorebar" aria-hidden="true">${tk.barHtml || ""}</div>`;
+    } else {
+      const gid = tour.ids[tour.i - 1], row = tk.goals[gid].row, v = visuals[gid] || {};
+      const pics = v["The plan"] || v["Elsewhere"];
+      const pic = pics && pics[pics[0]["Sequence"] ? pics.length - 1 : 0];
+      body.innerHTML = `${chip(row["Status"])}${pic ? `<img src="${esc(pic["Image"])}" alt="">` : ""}`
+        + `<span class="goal-title">${esc(row["Plan commitment"])}</span><p>${esc(row["Status as of November 2026"])}</p>`;
+    }
+    document.getElementById("tour-n").textContent = tour.i === 0 ? "Guided tour" : `${tour.i} of ${n}`;
+    document.getElementById("tour-prev").disabled = tour.i === 0;
+    document.getElementById("tour-next").textContent = tour.i === 0 ? "Start ›" : tour.i === n ? "Finish" : "Next ›";
+    document.getElementById("tour-more").hidden = tour.i === 0;
+  }
+  function tourShow(i) {
+    tour.i = Math.max(0, Math.min(i, tour.ids.length));
+    tour.moving = true;
+    if (tour.i === 0) openGoal(null, { fit: false });
+    else { setTkMode("list"); openGoal(tour.ids[tour.i - 1], { fit: false }); }
+    tour.moving = false;
+    tourCard();
+    // Fit once the card has its text, leaving room for it at the bottom of the map
+    requestAnimationFrame(() => map.fitBounds(
+      tour.i === 0 ? allBounds() : boundsOf(tk.shapes.filter(s => s.gid === tour.ids[tour.i - 1])),
+      { paddingTopLeft: [40, 40], paddingBottomRight: [40, tourEl.offsetHeight + 36], maxZoom: 17, animate: !reduceMotion }));
+  }
+  function tourStart() {
+    tour.ids = Object.keys(tk.goals).filter(passes);
+    if (!tour.ids.length) return;
+    tour.on = true;
+    tourEl.hidden = false;
+    if (!panelScrolls()) document.querySelector(".map-wrap").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+    tourShow(0);
+    document.getElementById("tour-next").focus();
+  }
+  function tourEnd() {
+    if (!tour.on) return;
+    tour.on = false;
+    tourEl.hidden = true;
+  }
+  document.getElementById("tour-start").addEventListener("click", tourStart);
+  document.getElementById("tour-end").addEventListener("click", () => { tourEnd(); openGoal(null); });
+  document.getElementById("tour-prev").addEventListener("click", () => tourShow(tour.i - 1));
+  document.getElementById("tour-next").addEventListener("click", () => {
+    if (tour.i >= tour.ids.length) { tourEnd(); openGoal(null); } else tourShow(tour.i + 1);
+  });
+  document.getElementById("tour-more").addEventListener("click", () => {
+    const g = tk.goals[tour.ids[tour.i - 1]];
+    if (g) g.card.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
+  });
+  document.addEventListener("keydown", e => {
+    if (!tour.on || lb.open || e.target.closest("input, textarea, select, [role=tab]")) return;
+    if (e.key === "ArrowRight") document.getElementById("tour-next").click();
+    else if (e.key === "ArrowLeft" && tour.i > 0) tourShow(tour.i - 1);
+    else if (e.key === "Escape") document.getElementById("tour-end").click();
+  });
 
   // Picture panel for one commitment. Tabs: "The plan" (the plan's own illustrations), "Then (2014)" (the plan's
   // photos and drawings of conditions at the time) and "Today" (the 2022 aerial photo with the commitment drawn on).
@@ -1692,12 +1918,31 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
         g.steps.push(row);
       }
 
-      // Score bar and legend: one segment per commitment
+      // Score bar: one segment per commitment; click one to open it. Legend: click a status to filter.
       const ordered = goalRows.slice().sort((a, b) => GOAL_STATUSES.indexOf(a["Status"]) - GOAL_STATUSES.indexOf(b["Status"]));
-      document.getElementById("tk-bar").innerHTML = ordered.map(r => `<span style="${cvar(r["Status"])}" title="${esc(r["Status"])}: ${esc(r["Plan commitment"])}"></span>`).join("");
+      const bar = document.getElementById("tk-bar");
+      bar.setAttribute("role", "group");
+      bar.innerHTML = ordered.map(r => `<button type="button" data-gid="${esc(r["Goal ID"])}" style="${cvar(r["Status"])}" title="${esc(r["Status"])}: ${esc(r["Plan commitment"])}" aria-label="${esc(r["Plan commitment"])} (${esc(r["Status"])})"></button>`).join("");
+      tk.barHtml = ordered.map(r => `<span style="${cvar(r["Status"])}"></span>`).join(""); // a static copy for the tour
       const counts = GOAL_STATUSES.map(s => [s, goalRows.filter(r => r["Status"] === s).length]).filter(([, n]) => n);
-      document.getElementById("tk-bar").setAttribute("aria-label", `${goalRows.length} commitments: ` + counts.map(([s, n]) => `${n} ${s.toLowerCase()}`).join(", "));
-      document.getElementById("tk-legend").innerHTML = counts.map(([s, n]) => `<li>${ico(s)}${esc(s)}<span class="n">${n}</span></li>`).join("");
+      bar.setAttribute("aria-label", `${goalRows.length} commitments: ` + counts.map(([s, n]) => `${n} ${s.toLowerCase()}`).join(", "));
+      document.getElementById("tk-legend").innerHTML = counts.map(([s, n]) =>
+        `<li><button type="button" class="tk-filter" data-status="${esc(s)}" aria-pressed="false">${ico(s)}<span>${esc(s)}</span><span class="n">${n}</span></button></li>`).join("");
+      bar.addEventListener("click", e => {
+        const b = e.target.closest("button[data-gid]");
+        if (b) { setTkMode("list"); openGoal(b.dataset.gid); }
+      });
+      bar.addEventListener("mouseover", e => { const b = e.target.closest("button[data-gid]"); if (b) setHover(b.dataset.gid, null, true); });
+      bar.addEventListener("mouseleave", () => setHover(null));
+      document.getElementById("tk-legend").addEventListener("click", e => {
+        const b = e.target.closest(".tk-filter");
+        if (!b) return;
+        tk.filter = tk.filter === b.dataset.status ? null : b.dataset.status;
+        applyFilter();
+      });
+      document.getElementById("tk-filter-note").addEventListener("click", e => {
+        if (e.target.closest("[data-clear]")) { tk.filter = null; applyFilter(); }
+      });
 
       // Map shapes
       for (const f of shapes.features) {
@@ -1707,7 +1952,14 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
         const g = tk.goals[gid];
         if (!g) continue;
         const status = step ? step.row["Status"] : g.row["Status"];
-        const s = { ...shapeFor(f, gid, status), gid, overview: p.overview !== false, role: p.role, feature: f, status };
+        const s = { ...shapeFor(f, gid, status), gid, aid: step ? p.id : null, overview: p.overview !== false, role: p.role, feature: f, status, state: "normal" };
+        // Hover: a label, and the matching card and timeline entries light up
+        const tipTitle = step ? step.row["Action"] : p.role === "context" ? p.label : g.row["Plan commitment"];
+        const tipNote = step ? `${fmtDate(step.row["Date"])} · ${status}` : p.role === "context" ? `With: ${g.row["Plan commitment"]}` : `${status} · ${p.label}`;
+        s.layer.bindTooltip(`<b>${esc(tipTitle)}</b><span>${esc(tipNote)}</span>`,
+          { className: "tk-tip", direction: "top", offset: [0, -10], sticky: !/Point/.test(f.geometry.type) });
+        s.layer.on("mouseover", () => setHover(gid, s.aid));
+        s.layer.on("mouseout", () => setHover(null));
         const popFor = ll => step ? stepPopup(step.row, g.row, p, ll) : p.role === "context" ? contextPopup(g.row, p, ll) : planPopup(g.row, p, ll);
         s.layer.bindPopup(popFor(s.anchor), { maxWidth: 300, autoPanPadding: [24, 24] });
         s.layer.on("click", e => { if (e.latlng) s.layer.setPopupContent(popFor(e.latlng)); }); // Street View where clicked
@@ -1746,6 +1998,10 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
             + (thumb ? `<img class="goal-thumb" src="${esc(thumb["Image"])}" alt="" loading="lazy">` : "");
           head.classList.toggle("has-thumb", !!thumb);
           head.addEventListener("click", () => openGoal(tk.focus === gid ? null : gid));
+          head.addEventListener("mouseenter", () => setHover(gid, null, true));
+          head.addEventListener("mouseleave", () => setHover(null));
+          head.addEventListener("focus", () => setHover(gid, null, true));
+          head.addEventListener("blur", () => setHover(null));
           const body = document.createElement("div");
           body.className = "goal-body";
           body.id = "tkb-" + gid;
@@ -1754,7 +2010,7 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
             ? `<blockquote class="plan-quote">“${esc(row["Plan says"])}”<cite><a href="${PLAN_PDF}#page=${esc(row["Plan page"])}" target="_blank" rel="noopener">Waipahu Neighborhood TOD Plan, Executive Summary, p. ${esc(row["Plan page"])} ↗</a></cite></blockquote>`
             : row["Plan says"] ? `<p class="plan-note">${esc(row["Plan says"])}</p>` : "";
           const steps = g.steps.slice().sort((a, b) => (a["Date"] || "").localeCompare(b["Date"] || "")).map(a => `
-            <li class="step">${ico(a["Status"])}<div>
+            <li class="step" data-aid="${esc(a["Action ID"])}">${ico(a["Status"])}<div>
               <div class="step-t">${esc(a["Action"])}</div>
               <div class="step-m">${esc([fmtDate(a["Date"]), a["Status"]].filter(Boolean).join(" · "))}</div>
               <p>${esc(a["Detail"])}</p>
@@ -1766,6 +2022,12 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
             + (row["Evidence link"] ? `<p style="margin:0">${linkOut(row["Evidence link"], "Permit data behind these counts")}</p>` : "");
           const media = buildMedia(gid, row); // pictures first: the plan's vision, then and today
           body.prepend(media);
+          // Hovering a step with a map shape lights that shape up
+          body.addEventListener("mouseover", e => {
+            const aid = e.target.closest("li.step")?.dataset.aid;
+            setHover(gid, aid && tk.actions[aid]?.shape ? aid : null);
+          });
+          body.addEventListener("mouseleave", () => setHover(null));
           card.append(head, body);
           box.appendChild(card);
           Object.assign(g, { card, head, body, media });
@@ -1775,6 +2037,57 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
       list.addEventListener("click", e => {
         const b = e.target.closest("button[data-step]");
         if (b) goToStep(b.dataset.step);
+      });
+
+      // Timeline: the plan's adoption, every dated step, and the plan's 2030 housing target, oldest first
+      const homeGoals = ["H1", "H2"].map(id => tk.goals[id]?.row).filter(Boolean);
+      const events = [
+        { date: "2014-04", title: "The City adopts the Waipahu Neighborhood TOD Plan", status: "Done",
+          note: "The plan for the Hōʻaeʻae and Pouhala station areas",
+          link: "https://www.honolulu.gov/tod/neighborhoods/waipahu/", source: "City and County of Honolulu, Waipahu TOD" },
+        ...actionRows.filter(a => tk.goals[a["Goal ID"]]).map(a => ({
+          date: a["Date"], title: a["Action"], status: a["Status"], gid: a["Goal ID"], aid: a["Action ID"],
+          note: tk.goals[a["Goal ID"]].row["Plan commitment"] })),
+      ];
+      if (homeGoals.length) {
+        const target = homeGoals.reduce((t, r) => t + Number(r["Progress target"] || 0), 0);
+        const done = homeGoals.reduce((t, r) => t + Number(r["Progress"] || 0), 0);
+        events.push({ date: "2030", future: true, status: homeGoals[0]["Status"],
+          title: `The plan's target year: up to ${target.toLocaleString("en-US")} more homes in the two station areas`,
+          note: `${done} homes permitted within ½ mile of the stations, 2014 to mid-2025` });
+      }
+      events.sort((a, b) => a.date.localeCompare(b.date));
+      const tl = document.getElementById("tk-timeline");
+      let lastYear = "";
+      tl.innerHTML = events.map(ev => {
+        const year = ev.date.slice(0, 4), head = year !== lastYear ? `<li class="tl-year">${year}</li>` : "";
+        lastYear = year;
+        return head + `<li class="tl-item${ev.future ? " future" : ""}" data-gid="${esc(ev.gid || "")}" data-aid="${esc(ev.aid || "")}" style="${cvar(ev.status)}">`
+          + `<button type="button" class="tl-btn"><span class="tl-dot">${svgIcon(ev.status)}</span>`
+          + `<span class="tl-date">${esc([ev.future ? "Target" : fmtDate(ev.date), ev.status].join(" · "))}</span>`
+          + `<span class="tl-t">${esc(ev.title)}</span><span class="tl-g">${esc(ev.note || "")}</span></button>`
+          + (ev.link ? `<div class="tl-src">${linkOut(ev.link, ev.source)}</div>` : "") + `</li>`;
+      }).join("");
+      tl.addEventListener("click", e => {
+        const li = e.target.closest(".tl-item");
+        if (!li || e.target.closest("a")) return;
+        for (const x of tl.querySelectorAll(".tl-item")) x.removeAttribute("aria-current");
+        li.setAttribute("aria-current", "true");
+        const { gid, aid } = li.dataset;
+        if (aid && tk.actions[aid]?.shape) goToStep(aid);
+        else openGoal(gid || null);
+        if (!panelScrolls()) document.querySelector(".map-wrap").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+      });
+      tl.addEventListener("mouseover", e => {
+        const li = e.target.closest(".tl-item");
+        if (!li) return;
+        const aid = li.dataset.aid && tk.actions[li.dataset.aid]?.shape ? li.dataset.aid : null;
+        setHover(li.dataset.gid || null, aid, true);
+      });
+      tl.addEventListener("mouseleave", () => setHover(null));
+      document.getElementById("tk-mode").addEventListener("click", e => {
+        const b = e.target.closest("button[data-mode]");
+        if (b) setTkMode(b.dataset.mode);
       });
 
       // Map key
@@ -1812,6 +2125,7 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
     before.parentNode.insertBefore(document.getElementById("layers"), before);
     map.closePopup();
     const isData = v === "data";
+    if (isData) tourEnd();
     applyNoah();
     for (const [k, g] of Object.entries(permitLayers)) isData && document.getElementById("pm-" + k).checked ? g.addTo(map) : g.remove();
     for (const [k, g] of Object.entries(serviceLayers)) isData && document.getElementById("sv-" + k).checked ? g.addTo(map) : g.remove();
