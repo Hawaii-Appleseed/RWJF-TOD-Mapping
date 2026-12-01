@@ -371,16 +371,7 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
 #layers details[open] > summary::after { content: "▾"; }
 .sum-note { font-size: 12px; color: var(--muted); }
 
-/* Share and take action */
-.goal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.share-btn {
-  display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line);
-  background: var(--panel); color: var(--fg); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
-}
-.share-btn:hover { border-color: var(--accent); }
-.share-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.tour-share { margin-left: auto; padding: 3px 10px; font-size: 12px; }
-.tour-share + .tour-x { margin-left: 0; }
+/* What you can do */
 .act { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 13px; }
 .act li { padding-left: 12px; border-left: 3px solid var(--accent); }
 .act a { color: var(--accent); }
@@ -410,7 +401,6 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
   .seg button, .media-tabs button { padding: 8px 14px; }
   .tour-ctrl button { padding: 10px 16px; }
   .step-links, .media-links { gap: 10px 16px; }
-  .share-btn { padding: 8px 14px; }
 }
 
 /* Thumbnails on the collapsed commitment cards */
@@ -589,9 +579,7 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
         <ul class="act">
           <li><b>Come to the Waipahu Neighborhood Board.</b> It meets the fourth Thursday of each month at 7 p.m. at the Filipino Community Center. <a href="https://www.honolulu.gov/nco/nb22" target="_blank" rel="noopener">Board page ↗</a></li>
           <li><b>Tell your City Council member what you want built near the stations.</b> <a href="https://www.honolulucitycouncil.org/find-my-councilmember" target="_blank" rel="noopener">Find who represents you ↗</a></li>
-          <li><b>Testify when the Council takes up housing, zoning or streets in Waipahu.</b> <a href="https://www.honolulucitycouncil.org/testimony" target="_blank" rel="noopener">How to submit testimony ↗</a></li>
-          <li><b>Share a goal.</b> Every goal has a Share button that copies its link, to send to neighbors or post.</li>
-        </ul>
+          <li><b>Testify when the Council takes up housing, zoning or streets in Waipahu.</b> <a href="https://www.honolulucitycouncil.org/testimony" target="_blank" rel="noopener">How to submit testimony ↗</a></li>        </ul>
       </section>
 
       <section aria-labelledby="h-tk-key">
@@ -713,7 +701,7 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
   <main class="map-wrap">
     <div id="map" role="region" aria-label="Map of the Waipahu rail station areas"></div>
     <div class="tour" id="tour" role="region" aria-label="Guided tour of the plan's goals" aria-live="polite" hidden>
-      <div class="tour-top"><span id="tour-n"></span><button type="button" class="share-btn tour-share" id="tour-share" hidden>Share</button><button type="button" class="tour-x" id="tour-end" aria-label="End the tour">✕</button></div>
+      <div class="tour-top"><span id="tour-n"></span><button type="button" class="tour-x" id="tour-end" aria-label="End the tour">✕</button></div>
       <div class="tour-body" id="tour-body"></div>
       <div class="tour-ctrl">
         <button type="button" id="tour-prev">‹ Back</button>
@@ -1658,28 +1646,6 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
     Object.entries(STATUS).map(([k, v]) => `<dt>${esc(v.label || k)}</dt><dd>${esc(v.desc)}</dd>`).join("")
     + GLOSSARY.map(g => `<dt>${esc(g.name)}</dt><dd>${esc(g.def)}</dd>`).join("");
 
-  // Share a goal: the phone's share sheet where there is one, otherwise copy the link
-  const SHARE_ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5 V8 M3.5 4 L6 1.5 L8.5 4 M2 7 V10.5 H10 V7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  async function shareGoal(gid, btn) {
-    const row = tk.goals[gid] && tk.goals[gid].row;
-    if (!row) return;
-    const url = `${location.origin}${location.pathname}#tracker/${gid}`;
-    const text = `${titleOf(row)}: ${label(row["Status"]).toLowerCase()}. Waipahu rail plan tracker`;
-    const was = btn.innerHTML;
-    try {
-      if (navigator.share && matchMedia("(pointer: coarse)").matches) { await navigator.share({ title: titleOf(row), text, url }); return; }
-      await navigator.clipboard.writeText(url);
-      btn.textContent = "Link copied";
-    } catch (err) {
-      if (err && err.name === "AbortError") return; // the share sheet was closed
-      window.prompt("Copy this link:", url);
-    }
-    setTimeout(() => { btn.innerHTML = was; }, 1800);
-  }
-  document.addEventListener("click", e => {
-    const b = e.target.closest && e.target.closest("[data-share]");
-    if (b) shareGoal(b.dataset.share, b);
-  });
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const fmtDate = d => { const [y, m] = String(d || "").split("-"); return m ? `${MONTHS[Number(m) - 1]} ${y}` : (y || ""); };
   const linkOut = (href, text) => href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(text)} ↗</a>` : "";
@@ -1901,9 +1867,6 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
     document.getElementById("tour-prev").disabled = tour.i === 0;
     document.getElementById("tour-next").textContent = tour.i === 0 ? "Start ›" : tour.i === n ? "Finish" : "Next ›";
     document.getElementById("tour-more").hidden = tour.i === 0;
-    const share = document.getElementById("tour-share");
-    share.hidden = tour.i === 0;
-    if (tour.i > 0) { share.dataset.share = tour.ids[tour.i - 1]; share.innerHTML = `${SHARE_ICON}Share`; }
   }
   function tourShow(i) {
     tour.i = Math.max(0, Math.min(i, tour.ids.length));
@@ -2285,8 +2248,7 @@ button:focus-visible, a:focus-visible, .item:focus-visible, .toggle input:focus-
             + (row["Why it matters"] ? `<p class="why"><b>Why it matters:</b> ${glossify(esc(row["Why it matters"]))}</p>` : "")
             + plan
             + (steps ? `<ol class="steps">${steps}</ol>` : "")
-            + (row["Evidence link"] ? `<p style="margin:0">${linkOut(row["Evidence link"], "Permit data behind these counts")}</p>` : "")
-            + `<div class="goal-actions"><button type="button" class="share-btn" data-share="${esc(gid)}">${SHARE_ICON}Share this goal</button></div>`;
+            + (row["Evidence link"] ? `<p style="margin:0">${linkOut(row["Evidence link"], "Permit data behind these counts")}</p>` : "");
           const media = buildMedia(gid, row); // pictures first: the plan's vision, then and today
           body.prepend(media);
           // Hovering a step with a map shape lights that shape up
